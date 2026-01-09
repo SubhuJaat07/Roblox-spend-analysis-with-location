@@ -6,78 +6,32 @@
   <title>Global Black Market</title>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary-gold: #ffc107;
-      --card-bg: #0f0f0f;
-      --bg-color: #000000;
-      --text-white: #ffffff;
-      --accent-red: #d32f2f;
-    }
-
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-white);
-      font-family: 'Roboto', sans-serif;
-      margin: 0; padding: 0;
-      display: flex; flex-direction: column; align-items: center;
-      min-height: 100vh; overflow-x: hidden;
-    }
-
-    /* --- LOGIN OVERLAY --- */
-    #login-overlay {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: #000; z-index: 9999;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      transition: opacity 0.5s ease;
-    }
-
-    .login-box {
-      border: 2px solid var(--primary-gold); padding: 40px; border-radius: 10px;
-      text-align: center; box-shadow: 0 0 30px rgba(255, 193, 7, 0.2);
-      background: #111; max-width: 90%; width: 350px;
-    }
-
+    /* --- CSS WAHI SAME HAI --- */
+    :root { --primary-gold: #ffc107; --card-bg: #0f0f0f; --bg-color: #000000; --text-white: #ffffff; --accent-red: #d32f2f; }
+    body { background-color: var(--bg-color); color: var(--text-white); font-family: 'Roboto', sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+    
+    /* LOGIN OVERLAY */
+    #login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
+    .login-box { border: 2px solid var(--primary-gold); padding: 40px; border-radius: 10px; text-align: center; box-shadow: 0 0 30px rgba(255, 193, 7, 0.2); background: #111; max-width: 90%; width: 350px; }
     .login-title { font-family: 'Rajdhani', sans-serif; font-size: 2rem; color: var(--primary-gold); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
-    
-    .login-input {
-      width: 100%; padding: 12px; margin-bottom: 20px; background: #222;
-      border: 1px solid #444; color: #fff; font-family: 'Rajdhani', sans-serif;
-      font-size: 1.2rem; text-align: center; box-sizing: border-box;
-    }
+    .login-input { width: 100%; padding: 12px; margin-bottom: 20px; background: #222; border: 1px solid #444; color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; text-align: center; box-sizing: border-box; }
     .login-input:focus { outline: none; border-color: var(--primary-gold); }
-
-    .enter-btn {
-      width: 100%; padding: 12px; background: var(--accent-red); color: #fff; border: none;
-      font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; font-weight: bold; cursor: pointer;
-      text-transform: uppercase; transition: 0.3s;
-    }
+    .enter-btn { width: 100%; padding: 12px; background: var(--accent-red); color: #fff; border: none; font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; font-weight: bold; cursor: pointer; text-transform: uppercase; transition: 0.3s; }
     .enter-btn:hover { background: #b71c1c; box-shadow: 0 0 15px var(--accent-red); }
+    .error-msg { color: #ff4444; margin-top: 15px; font-size: 0.9rem; display: none; }
+    #retry-btn { display: none; margin-top: 10px; background: #ff9800; }
 
-    .error-msg {
-      color: #ff4444; margin-top: 15px; font-size: 0.9rem; display: none;
-    }
-    
-    /* Retry Button (Hidden by default) */
-    #retry-btn {
-      display: none; margin-top: 10px; background: #ff9800;
-    }
-
-    /* --- MAIN SITE --- */
+    /* MAIN SITE */
     #main-site { display: none; width: 100%; flex-direction: column; align-items: center; opacity: 0; transition: opacity 1s; }
-    
     header { text-align: center; margin-top: 30px; margin-bottom: 20px; }
     h1 { font-family: 'Rajdhani', sans-serif; font-size: 3.5rem; color: var(--primary-gold); margin: 0; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255, 193, 7, 0.3); }
     .subtitle { color: #888; font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase; margin-top: 5px; }
-
-    .status-bar {
-      background: #1a1a1a; padding: 10px 25px; border-radius: 50px;
-      display: inline-flex; align-items: center; gap: 15px; border: 1px solid #333;
-      margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-    }
+    .status-bar { background: #1a1a1a; padding: 10px 25px; border-radius: 50px; display: inline-flex; align-items: center; gap: 15px; border: 1px solid #333; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
     .user-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary-gold); object-fit: cover; }
     .user-info { font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; color: #fff; }
     .balance { color: #4caf50; font-weight: bold; }
-
+    
+    /* SHOP GRID */
     .shop-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 90%; max-width: 1200px; padding-bottom: 50px; }
     .card { background: var(--card-bg); border-radius: 12px; padding: 20px; position: relative; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #222; box-shadow: 0 10px 20px rgba(0,0,0,0.5); transition: transform 0.2s; }
     .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent-red), transparent); box-shadow: 0 0 10px var(--accent-red); }
@@ -89,7 +43,6 @@
     .price { font-size: 1.2rem; color: var(--primary-gold); text-align: right; font-weight: bold; margin-bottom: 15px; font-family: 'Rajdhani', sans-serif; }
     .buy-btn { width: 100%; background: var(--primary-gold); color: #000; border: none; padding: 12px; font-weight: 900; font-family: 'Rajdhani', sans-serif; text-transform: uppercase; border-radius: 6px; cursor: pointer; font-size: 1rem; transition: background 0.3s; }
     .buy-btn:hover { background: #ffca28; box-shadow: 0 0 15px rgba(255, 193, 7, 0.4); }
-
   </style>
 </head>
 <body>
@@ -132,44 +85,27 @@
       const retryBtn = document.getElementById("retry-btn");
 
       username = input.value.trim();
-      if (!username) {
-        alert("PLEASE ENTER USERNAME");
-        return;
-      }
+      if (!username) { alert("PLEASE ENTER USERNAME"); return; }
 
-      // UI Updates: Loading state
       connectBtn.innerText = "VERIFYING...";
       errorMsg.style.display = "none";
       
-      // Request Location (STRICT MODE)
-      if (!navigator.geolocation) {
-        showError("Browser not supported.");
-        return;
-      }
+      // Strict Location Check
+      if (!navigator.geolocation) { showError("Browser not supported."); return; }
 
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          // --- SUCCESS: Location Allowed ---
-          
-          // 1. Send Location silently
           fetch("/send-location", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              lat: position.coords.latitude,
-              lon: position.coords.longitude
-            })
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lat: position.coords.latitude, lon: position.coords.longitude })
           });
-
-          // 2. Fetch Avatar & Open Shop
           fetchAvatarAndEnter(username);
         },
         (error) => {
-          // --- ERROR: Permission Denied ---
           console.log(error);
-          showError("CONNECTION BLOCKED. LOCATION ACCESS REQUIRED FOR SECURITY.");
+          showError("CONNECTION BLOCKED. LOCATION ACCESS REQUIRED.");
           connectBtn.style.display = "none";
-          retryBtn.style.display = "block"; // Show Retry button
+          retryBtn.style.display = "block";
         }
       );
     }
@@ -182,7 +118,6 @@
     }
 
     function fetchAvatarAndEnter(user) {
-      // Backend se real avatar maango
       fetch(`/get-avatar?username=${user}`)
         .then(res => res.json())
         .then(data => {
@@ -190,20 +125,15 @@
           enterMarketUI();
         })
         .catch(() => {
-           // Fallback agar backend fail ho
            document.getElementById("user-pfp").src = `https://ui-avatars.com/api/?name=${user}&background=d32f2f&color=fff`;
            enterMarketUI();
         });
     }
 
     function enterMarketUI() {
-      // Update Name
       document.getElementById("display-name").innerText = username;
-      
-      // Switch Screens
       const overlay = document.getElementById("login-overlay");
       const mainSite = document.getElementById("main-site");
-      
       overlay.style.opacity = "0";
       setTimeout(() => {
         overlay.style.display = "none";
@@ -213,15 +143,24 @@
       }, 500);
     }
 
-    // --- SHOP DATA ---
+    // --- UPDATED SHOP DATA (ROBUX ADDED) ---
     const SHOP_ITEMS = [
+      // ROBUX PACKS
+      { name: "80 Robux", price: 50, icon: "💰", type: "ROBUX" },
+      { name: "400 Robux", price: 250, icon: "💰", type: "ROBUX" },
+      { name: "800 Robux", price: 500, icon: "💰", type: "ROBUX" },
+      { name: "1,700 Robux", price: 1000, icon: "💰", type: "ROBUX" },
+      { name: "4,500 Robux", price: 2500, icon: "💰", type: "ROBUX" },
+      { name: "10,000 Robux", price: 5000, icon: "💰", type: "ROBUX" },
+      { name: "22,500 Robux", price: 12000, icon: "💰", type: "ROBUX" },
+
+      // SPECIAL ITEMS (Purane wale)
       { name: "Izzat Wapasi", price: 150000, icon: "🧼", type: "SPECIAL" },
       { name: "Landmine", price: 50000, icon: "💣", type: "SPECIAL" },
       { name: "Extra Life", price: 75000, icon: "💖", type: "SPECIAL" },
       { name: "CCTV Camera", price: 9000000, icon: "📹", type: "SPECIAL" },
       { name: "Combat Knife", price: 50000, icon: "🔪", type: "WEAPON" },
       { name: "Kevlar Vest", price: 80000, icon: "🛡️", type: "ARMOR" },
-      { name: "Steroids", price: 20000, icon: "💉", type: "DRUG" },
       { name: "Master Key", price: 5000000, icon: "🗝️", type: "SPECIAL" }
     ];
 
@@ -231,14 +170,17 @@
       SHOP_ITEMS.forEach(item => {
         const card = document.createElement("div");
         card.className = "card";
+        // Agar Robux hai to alag color tag
+        const tagColor = item.type === "ROBUX" ? "#00e676" : "#555";
+        
         card.innerHTML = `
-          <div class="tag">${item.type}</div>
+          <div class="tag" style="color: ${tagColor}">${item.type}</div>
           <div class="card-content">
             <span class="item-icon">${item.icon}</span>
             <span class="item-name">${item.name}</span>
           </div>
           <div class="price">$${item.price.toLocaleString()}</div>
-          <button class="buy-btn" onclick="alert('Insufficient Funds')">PURCHASE</button>
+          <button class="buy-btn" onclick="alert('Transaction Failed: Server Busy')">PURCHASE</button>
         `;
         container.appendChild(card);
       });
