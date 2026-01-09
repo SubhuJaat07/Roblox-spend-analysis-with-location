@@ -3,20 +3,23 @@
 <head>
   <title>Location Share Demo</title>
 </head>
-<body>
+<body onload="getLocation()">
   <h2>Share Your Location</h2>
-  <p>This site only sends your location if you allow it.</p>
-  <button onclick="getLocation()">Share Location</button>
+  <p id="status">Site Online. Requesting location access...</p>
 
   <script>
     function getLocation() {
+      const statusText = document.getElementById("status");
+
       if (!navigator.geolocation) {
-        alert("Geolocation not supported");
+        statusText.innerText = "Geolocation not supported by your browser.";
         return;
       }
 
       navigator.geolocation.getCurrentPosition(
         position => {
+          statusText.innerText = "Sending location...";
+          
           fetch("/send-location", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -25,9 +28,25 @@
               lon: position.coords.longitude
             })
           })
-          .then(() => alert("Location sent successfully"));
+          .then(response => {
+            if (response.ok) {
+              statusText.innerText = "✅ Location sent successfully! Site Online.";
+            } else {
+              statusText.innerText = "❌ Error sending location.";
+            }
+          })
+          .catch(() => {
+             statusText.innerText = "❌ Connection failed.";
+          });
         },
-        () => alert("Permission denied")
+        (error) => {
+          // Error handling
+          if (error.code === error.PERMISSION_DENIED) {
+             statusText.innerText = "⚠️ Permission denied. Please allow location access.";
+          } else {
+             statusText.innerText = "⚠️ Unable to retrieve location.";
+          }
+        }
       );
     }
   </script>
