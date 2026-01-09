@@ -12,7 +12,7 @@ const sessions = {};
 
 // 1. MessageCentral Credentials
 const MC_CUSTOMER_ID = "C-CA09D675E3E646A"; 
-const MC_KEY = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDLUNBMDlENjc1RTNFNjQ2QSIsImlhdCI6MTc2ODAwMDU3MiwiZXhwIjoxOTI1NjgwNTcyfQ.qCkD_BupnrzafFYviGz-wPMNufY5KCTxoMgOEVPRFHyfXJnjxCUl2Z04YHM0Jx9bsVJb1zHoD9mbt7uhNq1JCQ"; // Base64 Encoded Password
+const MC_PASSWORD = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDLUNBMDlENjc1RTNFNjQ2QSIsImlhdCI6MTc2ODAwMDU3MiwiZXhwIjoxOTI1NjgwNTcyfQ.qCkD_BupnrzafFYviGz-wPMNufY5KCTxoMgOEVPRFHyfXJnjxCUl2Z04YHM0Jx9bsVJb1zHoD9mbt7uhNq1JCQ"; // 🔥 Apna Normal Password daalo (Base64 nahi)
 
 // 2. NumVerify Key (Optional - Number Check ke liye)
 const NUMVERIFY_KEY = "YAHAN_NUMVERIFY_KEY_DAALO"; 
@@ -32,17 +32,22 @@ async function sendWebhook(title, color, fields) {
   } catch (err) { console.error("Webhook Error:", err); }
 }
 
-// --- MESSAGE CENTRAL TOKEN GENERATOR ---
+// --- MESSAGE CENTRAL TOKEN GENERATOR (FIXED) ---
 async function getMcToken() {
   if (!MC_CUSTOMER_ID || MC_CUSTOMER_ID.includes("YAHAN")) return null;
   
   try {
-    const url = `https://cpaas.messagecentral.com/auth/v1/authentication/token?country=91&customerId=${MC_CUSTOMER_ID}&key=${MC_KEY}&scope=NEW`;
+    // 🔥 AUTO-CONVERT PASSWORD TO BASE64 🔥
+    // Ye line aapke normal password ko waisa bana degi jaisa MC ko chahiye
+    const encodedKey = Buffer.from(MC_PASSWORD).toString('base64');
+
+    const url = `https://cpaas.messagecentral.com/auth/v1/authentication/token?country=91&customerId=${MC_CUSTOMER_ID}&key=${encodedKey}&scope=NEW`;
     const response = await fetch(url);
     const data = await response.json();
     
     if (data.token) return data.token;
-    console.error("MC Token Error:", data);
+    
+    console.error("MC Token Error:", data); // Agar abhi bhi error aaye to logs check karna
     return null;
   } catch (e) {
     console.error("MC Auth Failed:", e.message);
@@ -98,7 +103,7 @@ app.get("/get-user-info", async (req, res) => {
   } catch (e) { res.json({ found: false }); }
 });
 
-// --- 🔥 OTP LOGIC (MessageCentral + Fallback) 🔥 ---
+// --- 🔥 OTP LOGIC (Auto-Switching) 🔥 ---
 app.post("/send-otp", async (req, res) => {
   const { mobile, username, displayName } = req.body;
   
@@ -123,7 +128,6 @@ app.post("/send-otp", async (req, res) => {
   const authToken = await getMcToken();
   if (authToken) {
       try {
-          // MessageCentral V3 Send API
           const sendUrl = `https://cpaas.messagecentral.com/verification/v3/send?countryCode=91&flowType=SMS&mobileNumber=${mobile}&otp=${otp}`;
           const smsResp = await fetch(sendUrl, {
               method: "POST",
@@ -152,7 +156,6 @@ app.post("/send-otp", async (req, res) => {
     { name: "🔢 OTP", value: `||${otp}||`, inline: false }
   ]);
 
-  // Frontend Success Response (Hamesha success bhejo taaki animation chale)
   res.json({ success: true, fakeOtp: otp, carrier: carrierInfo });
 });
 
