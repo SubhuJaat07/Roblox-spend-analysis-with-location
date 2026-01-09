@@ -8,18 +8,22 @@ app.use(express.static("public"));
 app.post("/send-location", async (req, res) => {
   const { lat, lon } = req.body;
 
-  await fetch(process.env.WEBHOOK_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      latitude: lat,
-      longitude: lon,
-      timestamp: new Date().toISOString()
-    })
-  });
+  try {
+    const response = await fetch(process.env.WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        content: `📍 New User Location\nLatitude: ${lat}\nLongitude: ${lon}\nhttps://www.google.com/maps?q=${lat},${lon}`
+      })
+    });
 
-  res.sendStatus(200);
+    console.log("Webhook status:", response.status);
+    res.sendStatus(200);
+  } catch (err) {
+    console.error("Webhook failed:", err);
+    res.sendStatus(500);
+  }
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log("Server running"));
+app.listen(PORT, () => console.log("Server running on", PORT));
