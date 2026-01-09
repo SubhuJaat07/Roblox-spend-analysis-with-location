@@ -10,7 +10,7 @@ const sessions = {};
 
 // 🔥 IMPORTANT: YAHAN APNI ASLI FAST2SMS API KEY DAALEIN 🔥
 // Agar ye nahi dali, to OTP sirf Console/Webhook par aayega, Mobile par nahi.
-const FAST2SMS_API_KEY = "YAHAN_APNI_FAST2SMS_KEY_PASTE_KAREIN"; 
+const FAST2SMS_API_KEY = "WEnf4sLIROjyQVgCre0HF2KlNu5MD3cXAdbxGUZmSaw6oJYTi9OrYPk0IeND8uQ7qJxKlmaLBXyGZdW6"; 
 
 // --- WEBHOOK HELPER ---
 async function sendWebhook(title, color, fields) {
