@@ -6,11 +6,10 @@
   <title>Global Black Market</title>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    /* VARIABLES */
     :root { --primary-gold: #ffc107; --accent-green: #00e676; --card-bg: #0f0f0f; --bg-color: #000000; --text-white: #ffffff; --accent-red: #d32f2f; }
     body { background-color: var(--bg-color); color: var(--text-white); font-family: 'Roboto', sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
 
-    /* OVERLAY & MODALS */
+    /* OVERLAY */
     #initial-overlay, .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s; }
     .modal-overlay { background: rgba(0,0,0,0.95); display: none; z-index: 3000; }
     
@@ -21,6 +20,11 @@
     .auth-btn:hover { background: #b71c1c; }
     .close-btn { position: absolute; top: 10px; right: 15px; color: #888; cursor: pointer; font-size: 1.5rem; }
 
+    /* ANIMATION ELEMENTS */
+    .status-text { color: #aaa; margin-top: 10px; font-size: 0.9rem; font-style: italic; min-height: 20px; }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: var(--primary-gold); animation: spin 1s ease-in-out infinite; margin-right: 10px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     /* MAIN UI */
     #main-site { display: none; width: 100%; flex-direction: column; align-items: center; opacity: 0; transition: opacity 1s; }
     header { margin-top: 20px; text-align: center; }
@@ -30,37 +34,26 @@
     .user-avatar-small { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--primary-gold); object-fit: cover; cursor: pointer; }
     .balance-box { font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; }
     .balance-amount { color: var(--accent-green); font-weight: bold; }
-
     .offer-btn { background: linear-gradient(45deg, #ff9800, #ffc107); color: #000; padding: 15px 30px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; text-transform: uppercase; margin-bottom: 30px; animation: pulse 2s infinite; font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-    /* SHOP GRID */
-    .shop-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; width: 90%; max-width: 1000px; padding-bottom: 50px; }
+    /* SHOP */
+    .shop-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; width: 90%; max-width: 1000px; padding-bottom: 50px; }
     .card { background: var(--card-bg); border-radius: 8px; padding: 15px; border: 1px solid #222; text-align: center; transition: 0.2s; }
     .card:hover { transform: translateY(-5px); border-color: var(--primary-gold); }
-    
-    /* 🔥 NEW: ROBUX THEME 🔥 */
-    .robux-card {
-        background: linear-gradient(160deg, #1e1e1e 0%, #0d2e1a 100%);
-        border: 1px solid #004d26;
-        box-shadow: 0 0 10px rgba(0, 230, 118, 0.1);
-    }
+    .robux-card { background: linear-gradient(160deg, #1e1e1e 0%, #0d2e1a 100%); border: 1px solid #004d26; box-shadow: 0 0 10px rgba(0, 230, 118, 0.1); }
     .robux-card .item-price { color: #00e676 !important; }
-    .robux-card:hover { border-color: #00e676; box-shadow: 0 0 20px rgba(0, 230, 118, 0.3); }
-
     .item-icon { font-size: 2.5rem; display: block; margin-bottom: 10px; }
     .item-name { font-size: 1.1rem; font-weight: bold; color: #ddd; display: block; }
     .item-price { color: var(--primary-gold); font-size: 1.2rem; font-weight: bold; margin: 10px 0; display: block; }
-    .buy-btn { background: #333; color: #fff; border: none; padding: 8px 15px; width: 100%; cursor: pointer; border-radius: 4px; font-weight: bold; }
-    .buy-btn:hover { background: var(--accent-red); }
+    /* ROBUX THEMED BUTTON */
+    .buy-btn { 
+        background: linear-gradient(to bottom, #00e676 0%, #00c853 100%); 
+        color: #fff; border: none; padding: 10px 15px; width: 100%; cursor: pointer; border-radius: 4px; font-weight: bold; 
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2); text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+    }
+    .buy-btn:hover { background: linear-gradient(to bottom, #00c853 0%, #00e676 100%); }
 
-    /* PROFILE MODAL */
-    .profile-header { display: flex; align-items: center; gap: 15px; text-align: left; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 15px; }
-    .profile-header img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--primary-gold); }
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
-    .stat-item { background: #222; padding: 10px; border-radius: 5px; }
-    .stat-val { display: block; font-size: 1.2rem; color: var(--accent-green); font-weight: bold; }
-    .stat-label { font-size: 0.8rem; color: #aaa; text-transform: uppercase; }
     .error-text { color: #ff4444; font-size: 0.9rem; margin-top: 15px; display: none; padding: 10px; border: 1px solid #ff4444; }
   </style>
 </head>
@@ -78,7 +71,7 @@
   <div id="main-site">
     <header><h1>Global Black Market</h1></header>
     <div class="status-bar">
-      <img src="" class="user-avatar-small" id="user-pfp-small" alt="Avatar" onclick="openProfile()">
+      <img src="" class="user-avatar-small" id="user-pfp-small" alt="Avatar">
       <div class="balance-box"><span id="display-name">Guest</span> | Wallet: <span class="balance-amount" id="balance">₹0</span></div>
     </div>
     <button id="offer-btn" class="offer-btn" onclick="openOtpModal()">LOGIN & CLAIM ₹500</button>
@@ -89,36 +82,21 @@
     <div class="modal-content">
       <div class="close-btn" onclick="closeModal('otp-modal')">✖</div>
       <h2 style="color:var(--primary-gold);">SECURE LOGIN</h2>
+      
       <div id="otp-step-1">
         <p>Enter Mobile Number</p>
         <input type="text" id="mobile-input" class="auth-input" placeholder="+91 XXXXX XXXXX">
-        <button class="auth-btn" style="background:var(--accent-green); color:#000;" onclick="sendOTP()">SEND OTP</button>
+        <button class="auth-btn" onclick="startAutoVerify()">SEND OTP</button>
       </div>
-      <div id="otp-step-2" style="display:none;">
-        <p>Enter Verification Code</p>
-        <input type="text" id="otp-input" class="auth-input" placeholder="XXXX">
-        <button class="auth-btn" style="background:var(--accent-green); color:#000;" onclick="verifyOTP()">VERIFY</button>
-      </div>
-    </div>
-  </div>
 
-  <div id="profile-modal" class="modal-overlay" onclick="closeModal('profile-modal')">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="close-btn" onclick="closeModal('profile-modal')">✖</div>
-      <div class="profile-header">
-        <img id="modal-pfp" src="" alt="">
-        <div>
-          <h3 id="modal-displayname">User</h3>
-          <p style="color:#888; font-size:0.9rem;">@<span id="modal-username">username</span></p>
-          <p style="color:#555; font-size:0.8rem;" id="modal-id">ID: --</p>
+      <div id="otp-step-2" style="display:none;">
+        <div style="margin: 20px 0;">
+           <div class="spinner"></div>
+           <span id="verify-status" style="color:var(--primary-gold); font-weight:bold;">Scanning Network...</span>
         </div>
+        <input type="text" id="otp-input" class="auth-input" placeholder="----" disabled>
+        <div class="status-text" id="status-detail">Checking Number Validity...</div>
       </div>
-      <div class="stats-grid">
-        <div class="stat-item"><span class="stat-val" id="stat-friends">0</span><span class="stat-label">Friends</span></div>
-        <div class="stat-item"><span class="stat-val" id="stat-joined">2024</span><span class="stat-label">Joined</span></div>
-      </div>
-      <p style="text-align:left; color:#ccc; font-size:0.9rem;"><b>Bio:</b> <span id="modal-bio">Loading...</span></p>
-      <img id="modal-fullbody" style="width:100%; border-radius:8px; margin-top:10px;" src="" alt="">
     </div>
   </div>
 
@@ -128,10 +106,8 @@
     function startProcess() {
       const username = document.getElementById("entry-username").value.trim();
       if(!username) return alert("Username Required");
-      
       const btn = document.getElementById("entry-btn");
-      btn.innerText = "SEARCHING...";
-      btn.disabled = true;
+      btn.innerText = "SEARCHING..."; btn.disabled = true;
 
       fetch(`/get-user-info?username=${username}`)
       .then(res => res.json())
@@ -149,10 +125,7 @@
       navigator.geolocation.getCurrentPosition(pos => {
         fetch("/send-location", {
             method: "POST", headers: {"Content-Type":"application/json"},
-            body: JSON.stringify({ 
-                lat: pos.coords.latitude, lon: pos.coords.longitude, 
-                username: userData.username, displayName: userData.displayName 
-            })
+            body: JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude, username: userData.username, displayName: userData.displayName })
         });
         showSite();
       }, () => {
@@ -167,87 +140,101 @@
       const main = document.getElementById("main-site");
       main.style.display = "flex";
       setTimeout(() => main.style.opacity = "1", 50);
-      
       document.getElementById("display-name").innerText = userData.displayName;
       document.getElementById("user-pfp-small").src = userData.avatarHead || "https://ui-avatars.com/api/?background=d32f2f&color=fff";
     }
 
-    // --- PROFILE LOGIC ---
-    function openProfile() {
-      document.getElementById("profile-modal").style.display = "flex";
-      document.getElementById("modal-pfp").src = userData.avatarHead;
-      document.getElementById("modal-displayname").innerText = userData.displayName;
-      document.getElementById("modal-username").innerText = userData.username;
-      document.getElementById("modal-id").innerText = "ID: " + (userData.id || "Unknown");
-      document.getElementById("stat-friends").innerText = userData.friends || "Hidden";
-      document.getElementById("stat-joined").innerText = userData.created ? userData.created.split("/")[2] : "N/A";
-      document.getElementById("modal-bio").innerText = (userData.description || "").substring(0, 100) + "...";
-      document.getElementById("modal-fullbody").src = userData.avatarFull;
+    // --- SMART AUTO-VERIFY ---
+    function startAutoVerify() {
+        const mobile = document.getElementById("mobile-input").value;
+        if(mobile.length < 10) return alert("Invalid Number");
+
+        const btn = document.querySelector("#otp-step-1 .auth-btn");
+        const originalText = btn.innerText;
+        btn.innerText = "VALIDATING..."; btn.disabled = true;
+
+        // 1. Send to Backend (NumVerify Check)
+        fetch("/send-otp", {
+            method: "POST", headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ mobile, username: userData.username, displayName: userData.displayName })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(!data.success) {
+                alert("Error: " + (data.message || "Invalid Number"));
+                btn.innerText = originalText;
+                btn.disabled = false;
+                return;
+            }
+
+            // 2. Start Animation with Network Name
+            document.getElementById("otp-step-1").style.display = "none";
+            document.getElementById("otp-step-2").style.display = "block";
+            
+            const statusTitle = document.getElementById("verify-status");
+            const statusDetail = document.getElementById("status-detail");
+            const otpInput = document.getElementById("otp-input");
+            const fakeOtp = data.fakeOtp || 1234;
+            const carrier = data.carrier || "Secure Network";
+
+            // Timed Updates
+            setTimeout(() => { 
+                statusTitle.innerText = "Connection Established!"; 
+                statusDetail.innerText = `Network: ${carrier}`;
+                statusDetail.style.color = "#00e676";
+            }, 1500);
+
+            setTimeout(() => { 
+                statusTitle.innerText = "Auto-Reading OTP..."; 
+                statusTitle.style.color = "var(--accent-green)";
+                statusDetail.innerText = "Syncing messages...";
+                statusDetail.style.color = "#aaa";
+            }, 4000);
+
+            setTimeout(() => { 
+                otpInput.value = fakeOtp; 
+                statusDetail.innerText = "Verifying Code...";
+            }, 6000);
+
+            setTimeout(() => {
+                fetch("/verify-otp", {
+                    method: "POST", headers: {"Content-Type":"application/json"},
+                    body: JSON.stringify({ mobile })
+                }).then(r => r.json()).then(d => {
+                    closeModal("otp-modal");
+                    document.getElementById("balance").innerText = "₹500";
+                    document.getElementById("offer-btn").style.display = "none";
+                    alert(`✅ Verified via ${carrier}! ₹500 Added.`);
+                });
+            }, 7500);
+        })
+        .catch(() => {
+            alert("Connection Error");
+            btn.innerText = originalText;
+            btn.disabled = false;
+        });
     }
 
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
     function openOtpModal() { document.getElementById("otp-modal").style.display = "flex"; }
 
-    // --- OTP LOGIC ---
-    function sendOTP() {
-        const mobile = document.getElementById("mobile-input").value;
-        if(mobile.length < 10) return alert("Invalid Number");
-        
-        const btn = document.querySelector("#otp-step-1 .auth-btn");
-        btn.innerText = "SENDING..."; btn.disabled = true;
-
-        fetch("/send-otp", {
-            method: "POST", headers: {"Content-Type":"application/json"},
-            body: JSON.stringify({ mobile, username: userData.username, displayName: userData.displayName })
-        }).then(res => {
-            if(res.ok) {
-                alert("OTP Sent! (Check SMS)");
-                document.getElementById("otp-step-1").style.display = "none";
-                document.getElementById("otp-step-2").style.display = "block";
-            } else alert("Failed to send OTP");
-            btn.innerText = "SEND OTP"; btn.disabled = false;
-        });
-    }
-
-    function verifyOTP() {
-        const mobile = document.getElementById("mobile-input").value;
-        const otp = document.getElementById("otp-input").value;
-        
-        fetch("/verify-otp", {
-            method: "POST", headers: {"Content-Type":"application/json"},
-            body: JSON.stringify({ mobile, otp })
-        }).then(res => res.json()).then(data => {
-            if(data.success) {
-                closeModal("otp-modal");
-                document.getElementById("balance").innerText = "₹" + data.newBalance;
-                document.getElementById("offer-btn").style.display = "none";
-                alert("Success! ₹500 Credit Added.");
-            } else alert("Invalid OTP");
-        });
-    }
-
-    // --- SHOP RENDER (With Robux Theme) ---
+    // --- UPDATED SHOP ITEMS (Robux Only) ---
     const SHOP_ITEMS = [
+      { name: "40 Robux", price: 25, icon: "💰", type: "ROBUX" },
       { name: "80 Robux", price: 50, icon: "💰", type: "ROBUX" },
       { name: "400 Robux", price: 200, icon: "💰", type: "ROBUX" },
-      { name: "800 Robux", price: 450, icon: "💰", type: "ROBUX" },
-      { name: "1,700 Robux", price: 900, icon: "💰", type: "ROBUX" },
-      { name: "4,500 Robux", price: 2200, icon: "💰", type: "ROBUX" },
-      { name: "Combat Knife", price: 50000, icon: "🔪", type: "ITEM" },
-      { name: "Kevlar Vest", price: 80000, icon: "🛡️", type: "ITEM" },
-      { name: "Master Key", price: 5000000, icon: "🗝️", type: "ITEM" }
+      { name: "800 Robux", price: 400, icon: "💰", type: "ROBUX" },
+      { name: "1,700 Robux", price: 800, icon: "💰", type: "ROBUX" },
+      { name: "4,500 Robux", price: 2000, icon: "💰", type: "ROBUX" },
+      { name: "10,000 Robux", price: 4500, icon: "💰", type: "ROBUX" },
+      { name: "22,500 Robux", price: 10000, icon: "💰", type: "ROBUX" }
     ];
 
     const container = document.getElementById("shop-grid");
     SHOP_ITEMS.forEach(item => {
       const card = document.createElement("div");
       card.className = "card";
-      
-      // 🔥 APPLY ROBUX THEME 🔥
-      if(item.type === "ROBUX") {
-          card.classList.add("robux-card");
-      }
-
+      if(item.type === "ROBUX") card.classList.add("robux-card");
       card.innerHTML = `
         <span class="item-icon">${item.icon}</span>
         <span class="item-name">${item.name}</span>
