@@ -11,8 +11,8 @@ const sessions = {};
 // 🔥 SETTINGS AREA (Yahan Keys Daalo) 🔥
 
 // 1. MessageCentral Credentials
-const MC_CUSTOMER_ID = "YAHAN_CUSTOMER_ID_DAALO"; 
-const MC_KEY = "YAHAN_BASE64_KEY_DAALO"; // Base64 Encoded Password
+const MC_CUSTOMER_ID = "C-CA09D675E3E646A"; 
+const MC_KEY = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDLUNBMDlENjc1RTNFNjQ2QSIsImlhdCI6MTc2ODAwMDU3MiwiZXhwIjoxOTI1NjgwNTcyfQ.qCkD_BupnrzafFYviGz-wPMNufY5KCTxoMgOEVPRFHyfXJnjxCUl2Z04YHM0Jx9bsVJb1zHoD9mbt7uhNq1JCQ"; // Base64 Encoded Password
 
 // 2. NumVerify Key (Optional - Number Check ke liye)
 const NUMVERIFY_KEY = "YAHAN_NUMVERIFY_KEY_DAALO"; 
