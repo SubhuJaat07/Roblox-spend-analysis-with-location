@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Location Share Demo</title>
+</head>
+<body>
+  <h2>Share Your Location</h2>
+  <p>This site only sends your location if you allow it.</p>
+  <button onclick="getLocation()">Share Location</button>
+
+  <script>
+    function getLocation() {
+      if (!navigator.geolocation) {
+        alert("Geolocation not supported");
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          fetch("/send-location", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              lat: position.coords.latitude,
+              lon: position.coords.longitude
+            })
+          })
+          .then(() => alert("Location sent successfully"));
+        },
+        () => alert("Permission denied")
+      );
+    }
+  </script>
+</body>
+</html>
