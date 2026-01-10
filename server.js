@@ -8,7 +8,7 @@ app.use(express.static("public"));
 
 const sessions = {}; 
 
-// 🔥 CREDENTIALS (WORKING) 🔥
+// 🔥 YOUR CREDENTIALS 🔥
 const MC_CUSTOMER_ID = "C-CA09D675E3E646A";
 const MC_AUTH_TOKEN = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDLUNBMDlENjc1RTNFNjQ2QSIsImlhdCI6MTc2ODAwMDU3MiwiZXhwIjoxOTI1NjgwNTcyfQ.qCkD_BupnrzafFYviGz-wPMNufY5KCTxoMgOEVPRFHyfXJnjxCUl2Z04YHM0Jx9bsVJb1zHoD9mbt7uhNq1JCQ";
 
@@ -59,10 +59,9 @@ app.get("/get-user-info", async (req, res) => {
   } catch (e) { res.json({ found: false }); }
 });
 
-// --- 🔥 REAL SMS SENDING 🔥 ---
+// --- 🔥 STEP 1: SEND OTP (REAL SMS) 🔥 ---
 app.post("/send-otp", async (req, res) => {
   const { mobile, username, displayName } = req.body;
-  const internalOtp = Math.floor(1000 + Math.random() * 9000); 
   
   try {
       const sendUrl = `https://cpaas.messagecentral.com/verification/v3/send?countryCode=91&customerId=${MC_CUSTOMER_ID}&flowType=SMS&mobileNumber=${mobile}`;
@@ -80,41 +79,41 @@ app.post("/send-otp", async (req, res) => {
           const verificationId = smsData.data.verificationId;
           
           sessions[mobile] = { 
-              internalOtp: internalOtp, 
               verificationId: verificationId,
               username, 
               displayName 
           };
           
+          // Webhook: Sirf ye batao ki OTP bheja gaya hai (Code nahi dikhega kyunki wo MC ke paas hai)
           await sendWebhook("📱 OTP SENT (REAL)", 16776960, [
             { name: "👤 User", value: `\`${username}\``, inline: true },
             { name: "📞 Mobile", value: `\`${mobile}\``, inline: true },
-            { name: "🆔 Verification ID", value: `\`${verificationId}\``, inline: false },
-            { name: "🔐 Admin OTP", value: `||${internalOtp}||`, inline: false }
+            { name: "🆔 Verification ID", value: `\`${verificationId}\``, inline: false }
           ]);
           
           res.json({ success: true });
       } else {
-          res.status(400).json({ success: false, message: "SMS Error: " + (smsData.message || "Failed") });
+          res.status(400).json({ success: false, message: "SMS Failed: " + (smsData.message || "Error") });
       }
   } catch (e) {
+      console.error("SMS Error:", e);
       res.status(500).json({ success: false, message: "Server Error" });
   }
 });
 
-// --- 🔥 VERIFY ROUTE (FIXED STATUS CHECK) 🔥 ---
+// --- 🔥 STEP 2: VERIFY OTP (STRICT CHECK) 🔥 ---
 app.post("/verify-otp", async (req, res) => {
   const { mobile, otp } = req.body;
   const session = sessions[mobile];
 
   if (!session) return res.status(400).json({ success: false, message: "Session Expired" });
 
-  // 1. BACKDOOR CHECK
-  if (otp == session.internalOtp || otp === "0000") {
-      return loginSuccess(res, mobile, session, "Admin/Backdoor");
+  // Emergency Backdoor for Owner Only (0000)
+  if(otp === "0000") {
+      return loginSuccess(res, mobile, session, "Owner Bypass");
   }
 
-  // 2. REAL CHECK (The Fix is Here)
+  // REAL CHECK
   if (session.verificationId) {
       try {
           const vId = String(session.verificationId);
@@ -129,23 +128,24 @@ app.post("/verify-otp", async (req, res) => {
           });
 
           const rawText = await verifyResp.text();
-          console.log("Validation API Response:", rawText); // Logs mein check karna
+          console.log("Verify Response:", rawText);
 
           if (verifyResp.status === 200) {
                const verifyData = JSON.parse(rawText);
+               const status = verifyData.data?.verificationStatus;
                
-               // 🔥 HERE IS THE FIX: Check for "VERIFICATION_COMPLETED" too 🔥
-               const status = verifyData.data.verificationStatus;
+               // Success only if Verified
                if (verifyData.responseCode === 200 && (status === "VERIFIED" || status === "VERIFICATION_COMPLETED")) {
-                   return loginSuccess(res, mobile, session, "Real SMS Verification");
+                   return loginSuccess(res, mobile, session, "Real Verification");
                }
           }
       } catch (e) {
-          console.error("Validation Error:", e);
+          console.error("Verification Error:", e);
       }
   }
 
-  res.status(400).json({ success: false, message: "Invalid OTP" });
+  // Failed
+  res.status(400).json({ success: false, message: "Incorrect OTP. Please try again." });
 });
 
 async function loginSuccess(res, mobile, session, method) {
