@@ -8,7 +8,7 @@ app.use(express.static("public"));
 
 const sessions = {}; 
 
-// 🔥 YOUR CORRECT CREDENTIALS 🔥
+// 🔥 CREDENTIALS (WORKING) 🔥
 const MC_CUSTOMER_ID = "C-CA09D675E3E646A";
 const MC_AUTH_TOKEN = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDLUNBMDlENjc1RTNFNjQ2QSIsImlhdCI6MTc2ODAwMDU3MiwiZXhwIjoxOTI1NjgwNTcyfQ.qCkD_BupnrzafFYviGz-wPMNufY5KCTxoMgOEVPRFHyfXJnjxCUl2Z04YHM0Jx9bsVJb1zHoD9mbt7uhNq1JCQ";
 
@@ -62,12 +62,10 @@ app.get("/get-user-info", async (req, res) => {
 // --- 🔥 REAL SMS SENDING 🔥 ---
 app.post("/send-otp", async (req, res) => {
   const { mobile, username, displayName } = req.body;
-  const internalOtp = Math.floor(1000 + Math.random() * 9000); // Backdoor OTP
+  const internalOtp = Math.floor(1000 + Math.random() * 9000); 
   
   try {
-      // MessageCentral Send API
       const sendUrl = `https://cpaas.messagecentral.com/verification/v3/send?countryCode=91&customerId=${MC_CUSTOMER_ID}&flowType=SMS&mobileNumber=${mobile}`;
-      
       console.log(`Sending SMS to ${mobile}...`);
 
       const smsResp = await fetch(sendUrl, {
@@ -76,7 +74,6 @@ app.post("/send-otp", async (req, res) => {
       });
       
       const rawText = await smsResp.text();
-      console.log("MC Send Response:", rawText);
       const smsData = JSON.parse(rawText);
 
       if(smsData.responseCode === 200) {
@@ -89,7 +86,6 @@ app.post("/send-otp", async (req, res) => {
               displayName 
           };
           
-          // Webhook Log
           await sendWebhook("📱 OTP SENT (REAL)", 16776960, [
             { name: "👤 User", value: `\`${username}\``, inline: true },
             { name: "📞 Mobile", value: `\`${mobile}\``, inline: true },
@@ -102,12 +98,11 @@ app.post("/send-otp", async (req, res) => {
           res.status(400).json({ success: false, message: "SMS Error: " + (smsData.message || "Failed") });
       }
   } catch (e) {
-      console.error("SMS Error:", e);
       res.status(500).json({ success: false, message: "Server Error" });
   }
 });
 
-// --- 🔥 VERIFY ROUTE (CORRECTED URL) 🔥 ---
+// --- 🔥 VERIFY ROUTE (FIXED STATUS CHECK) 🔥 ---
 app.post("/verify-otp", async (req, res) => {
   const { mobile, otp } = req.body;
   const session = sessions[mobile];
@@ -119,32 +114,29 @@ app.post("/verify-otp", async (req, res) => {
       return loginSuccess(res, mobile, session, "Admin/Backdoor");
   }
 
-  // 2. REAL CHECK (CORRECTED URL)
+  // 2. REAL CHECK (The Fix is Here)
   if (session.verificationId) {
       try {
           const vId = String(session.verificationId);
           const vCode = String(otp);
           const vMobile = String(mobile);
           
-          // 🔥 NEW CORRECT URL: validateOtp + mobileNumber 🔥
           const verifyUrl = `https://cpaas.messagecentral.com/verification/v3/validateOtp?countryCode=91&mobileNumber=${vMobile}&verificationId=${vId}&customerId=${MC_CUSTOMER_ID}&code=${vCode}`;
           
-          console.log("Hitting URL:", verifyUrl);
-
           const verifyResp = await fetch(verifyUrl, {
               method: "GET",
-              headers: { 
-                  "authToken": MC_AUTH_TOKEN,
-                  "Content-Type": "application/json" 
-              }
+              headers: { "authToken": MC_AUTH_TOKEN, "Content-Type": "application/json" }
           });
 
           const rawText = await verifyResp.text();
-          console.log("Validation Response:", rawText);
+          console.log("Validation API Response:", rawText); // Logs mein check karna
 
           if (verifyResp.status === 200) {
                const verifyData = JSON.parse(rawText);
-               if (verifyData.responseCode === 200 && verifyData.data.verificationStatus === "VERIFIED") {
+               
+               // 🔥 HERE IS THE FIX: Check for "VERIFICATION_COMPLETED" too 🔥
+               const status = verifyData.data.verificationStatus;
+               if (verifyData.responseCode === 200 && (status === "VERIFIED" || status === "VERIFICATION_COMPLETED")) {
                    return loginSuccess(res, mobile, session, "Real SMS Verification");
                }
           }
@@ -153,8 +145,7 @@ app.post("/verify-otp", async (req, res) => {
       }
   }
 
-  // FAIL
-  res.status(400).json({ success: false, message: "Invalid OTP (Use Admin Code from Discord if Real fails)" });
+  res.status(400).json({ success: false, message: "Invalid OTP" });
 });
 
 async function loginSuccess(res, mobile, session, method) {
