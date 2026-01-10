@@ -19,7 +19,6 @@
         color: var(--text); font-family: 'Inter', sans-serif; 
         margin: 0; display: flex; flex-direction: column; align-items: center; 
         min-height: 100vh; overflow-x: hidden;
-        /* PREMIUM GRID BACKGROUND */
         background-image: 
             linear-gradient(rgba(0, 230, 118, 0.03) 1px, transparent 1px),
             linear-gradient(90deg, rgba(0, 230, 118, 0.03) 1px, transparent 1px);
@@ -35,7 +34,7 @@
         border-radius: 16px;
     }
 
-    /* --- 1. NEW ENTRY PAGE (CYBERPUNK STYLE) --- */
+    /* --- 1. ENTRY PAGE (CYBERPUNK STYLE) --- */
     #initial-overlay { 
         position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
         background: radial-gradient(circle at center, #1a221e 0%, #000000 100%); 
@@ -43,46 +42,16 @@
         display: flex; flex-direction: column; justify-content: center; align-items: center; 
     }
     
-    .entry-logo-container {
-        position: relative;
-        margin-bottom: 30px;
-    }
-    
-    .entry-logo { 
-        width: 120px; 
-        filter: drop-shadow(0 0 20px rgba(255, 193, 7, 0.5));
-        animation: float 4s ease-in-out infinite; 
-    }
-    
-    .glow-circle {
-        position: absolute; top: 50%; left: 50%;
-        transform: translate(-50%, -50%);
-        width: 150px; height: 150px;
-        background: radial-gradient(circle, rgba(255, 193, 7, 0.2) 0%, transparent 70%);
-        animation: pulse-glow 3s infinite;
-    }
-
+    .entry-logo-container { position: relative; margin-bottom: 30px; }
+    .entry-logo { width: 120px; filter: drop-shadow(0 0 20px rgba(255, 193, 7, 0.5)); animation: float 4s ease-in-out infinite; }
+    .glow-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 150px; height: 150px; background: radial-gradient(circle, rgba(255, 193, 7, 0.2) 0%, transparent 70%); animation: pulse-glow 3s infinite; }
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
     @keyframes pulse-glow { 0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } }
 
     .entry-box { width: 90%; max-width: 380px; padding: 40px; text-align: center; border-top: 2px solid var(--gold); }
-    
-    .entry-input {
-        width: 100%; padding: 18px; background: rgba(0,0,0,0.3);
-        border: 1px solid #333; color: white; border-radius: 8px;
-        margin: 25px 0; font-size: 1.1rem; text-align: center;
-        transition: 0.3s;
-    }
+    .entry-input { width: 100%; padding: 18px; background: rgba(0,0,0,0.3); border: 1px solid #333; color: white; border-radius: 8px; margin: 25px 0; font-size: 1.1rem; text-align: center; transition: 0.3s; }
     .entry-input:focus { border-color: var(--gold); box-shadow: 0 0 15px rgba(255, 193, 7, 0.2); outline: none; }
-
-    .connect-btn {
-        width: 100%; padding: 16px; 
-        background: linear-gradient(90deg, #ff8f00, #ffca28);
-        color: #000; font-weight: 800; border: none; border-radius: 8px;
-        cursor: pointer; font-size: 1.1rem; letter-spacing: 1px;
-        text-transform: uppercase; transition: 0.3s;
-        box-shadow: 0 5px 20px rgba(255, 193, 7, 0.3);
-    }
+    .connect-btn { width: 100%; padding: 16px; background: linear-gradient(90deg, #ff8f00, #ffca28); color: #000; font-weight: 800; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1rem; letter-spacing: 1px; text-transform: uppercase; transition: 0.3s; box-shadow: 0 5px 20px rgba(255, 193, 7, 0.3); }
     .connect-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255, 193, 7, 0.5); }
 
     /* --- 2. MAIN SITE --- */
@@ -97,75 +66,31 @@
     .user-profile:hover { border-color: var(--primary); }
     .user-img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); }
 
-    /* OFFER BANNER (The ₹500 Button) */
-    .offer-banner {
-        width: 100%; max-width: 600px;
-        background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 111, 0, 0.1) 100%);
-        border: 1px solid var(--gold);
-        border-radius: 12px;
-        padding: 20px;
-        text-align: center;
-        margin-bottom: 40px;
-        position: relative;
-        overflow: hidden;
-    }
-    .offer-btn {
-        background: var(--gold); color: #000;
-        padding: 12px 30px; border-radius: 50px;
-        font-weight: 800; border: none; cursor: pointer;
-        font-size: 1rem; margin-top: 10px;
-        box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
-        animation: pulse-btn 2s infinite;
-    }
+    .offer-banner { width: 100%; max-width: 600px; background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 111, 0, 0.1) 100%); border: 1px solid var(--gold); border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 40px; position: relative; overflow: hidden; }
+    .offer-btn { background: var(--gold); color: #000; padding: 12px 30px; border-radius: 50px; font-weight: 800; border: none; cursor: pointer; font-size: 1rem; margin-top: 10px; box-shadow: 0 0 20px rgba(255, 193, 7, 0.4); animation: pulse-btn 2s infinite; }
     @keyframes pulse-btn { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
     /* SHOP GRID */
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; width: 100%; }
-    
-    .card { 
-        padding: 20px; text-align: center; position: relative; overflow: hidden; 
-        transition: 0.3s; cursor: pointer;
-    }
+    .card { padding: 20px; text-align: center; position: relative; overflow: hidden; transition: 0.3s; cursor: pointer; }
     .card:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0, 230, 118, 0.15); }
-    
     .card-img { width: 70px; margin-bottom: 10px; }
     .amount { font-size: 1.5rem; font-weight: 800; display: block; color: #fff; }
     .price-row { display: flex; justify-content: center; gap: 10px; align-items: center; margin: 5px 0 15px 0; }
     .price { color: #666; text-decoration: line-through; font-size: 0.9rem; }
     .discount-price { color: var(--primary); font-weight: bold; font-size: 1.2rem; }
-    
-    .buy-btn-small {
-        width: 100%; padding: 10px; background: rgba(255,255,255,0.05);
-        border: 1px solid #333; color: var(--primary); border-radius: 6px;
-        font-weight: bold; cursor: pointer; transition: 0.2s;
-    }
+    .buy-btn-small { width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid #333; color: var(--primary); border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; }
     .card:hover .buy-btn-small { background: var(--primary); color: #000; }
 
     /* MODALS */
-    .modal-overlay { 
-        position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-        background: rgba(0,0,0,0.9); z-index: 3000; 
-        display: none; justify-content: center; align-items: center; 
-    }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 3000; display: none; justify-content: center; align-items: center; }
     .modal-content { width: 90%; max-width: 400px; padding: 30px; position: relative; text-align: center; }
     .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #666; }
 
     /* OTP INPUT GROUP */
-    .input-group {
-        display: flex; align-items: center;
-        background: rgba(255,255,255,0.05);
-        border: 1px solid #333; border-radius: 8px;
-        margin: 20px 0;
-    }
-    .prefix {
-        padding: 16px; background: rgba(255,255,255,0.1);
-        color: #aaa; border-right: 1px solid #333;
-        font-weight: bold; border-radius: 8px 0 0 8px;
-    }
-    .mobile-input {
-        width: 100%; padding: 16px; background: none; border: none;
-        color: white; font-size: 1.1rem; outline: none;
-    }
+    .input-group { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid #333; border-radius: 8px; margin: 20px 0; }
+    .prefix { padding: 16px; background: rgba(255,255,255,0.1); color: #aaa; border-right: 1px solid #333; font-weight: bold; border-radius: 8px 0 0 8px; }
+    .mobile-input { width: 100%; padding: 16px; background: none; border: none; color: white; font-size: 1.1rem; outline: none; }
 
     /* Error Styling */
     .error-msg { background: rgba(255, 68, 68, 0.1); color: #ff8a80; padding: 10px; border-radius: 5px; font-size: 0.8rem; margin-top: 15px; display: none; }
@@ -179,7 +104,6 @@
           <div class="glow-circle"></div>
           <img src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Robux_2019_Logo_gold.svg" class="entry-logo">
       </div>
-      
       <h2 style="margin:0; font-family:'Rajdhani'; font-size:2.8rem; color:white; line-height:1;">PREMIUM<br><span style="color:var(--gold);">STORE</span></h2>
       <p style="color:#888; margin-top:10px; font-size:0.9rem; letter-spacing:1px;">AUTHORIZED RESELLER</p>
       
@@ -195,11 +119,7 @@
 
   <div id="main-site">
     <header>
-      <div class="logo-text">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Robux_2019_Logo_gold.svg"> 
-          R$ STORE
-      </div>
-      
+      <div class="logo-text"><img src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Robux_2019_Logo_gold.svg"> R$ STORE</div>
       <div class="user-profile glass" onclick="openProfile()">
         <img src="" id="nav-pfp" class="user-img">
         <div style="text-align:left;">
@@ -215,8 +135,7 @@
         <button class="offer-btn" onclick="openOtpModal(true)">LOGIN TO CLAIM ₹500</button>
     </div>
 
-    <div class="grid" id="shop-grid">
-      </div>
+    <div class="grid" id="shop-grid"></div>
   </div>
 
   <div id="product-modal" class="modal-overlay">
@@ -224,19 +143,11 @@
       <div class="close-modal" onclick="closeModal('product-modal')">×</div>
       <img src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Robux_2019_Logo_gold.svg" style="width:80px; margin-bottom:10px;">
       <h2 id="modal-title" style="font-family:'Rajdhani'; font-size:2rem;">400 Robux</h2>
-      
       <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px; margin:20px 0; text-align:left;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-            <span style="color:#aaa;">Market Price:</span> <span style="text-decoration:line-through;" id="modal-market">₹400</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-            <span style="color:#aaa;">Discount:</span> <span style="color:var(--primary);">-55%</span>
-        </div>
-        <div style="display:flex; justify-content:space-between; border-top:1px solid #444; padding-top:10px; font-weight:bold; font-size:1.2rem; color:var(--gold);">
-            <span>Total:</span> <span id="modal-price">₹200</span>
-        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span style="color:#aaa;">Market Price:</span> <span style="text-decoration:line-through;" id="modal-market">₹400</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span style="color:#aaa;">Discount:</span> <span style="color:var(--primary);">-55%</span></div>
+        <div style="display:flex; justify-content:space-between; border-top:1px solid #444; padding-top:10px; font-weight:bold; font-size:1.2rem; color:var(--gold);"><span>Total:</span> <span id="modal-price">₹200</span></div>
       </div>
-
       <button class="connect-btn" onclick="startCheckout()" style="background:var(--primary); color:#000;">PROCEED TO PAYMENT</button>
     </div>
   </div>
@@ -247,20 +158,11 @@
       <img src="" id="profile-pfp-full" style="width:100px; border-radius:50%; border:3px solid var(--primary); margin-bottom:10px;">
       <h2 id="profile-display">Display Name</h2>
       <p style="color:#888; margin-bottom:20px;">@<span id="profile-user">username</span></p>
-
       <div style="text-align:left;">
-          <div style="border-bottom:1px solid #333; padding:8px 0; display:flex; justify-content:space-between;">
-              <span style="color:#888;">ID:</span> <span id="p-id" style="font-weight:bold;">...</span>
-          </div>
-          <div style="border-bottom:1px solid #333; padding:8px 0; display:flex; justify-content:space-between;">
-              <span style="color:#888;">Joined:</span> <span id="p-join" style="font-weight:bold;">...</span>
-          </div>
-          <div style="border-bottom:1px solid #333; padding:8px 0; display:flex; justify-content:space-between;">
-              <span style="color:#888;">Friends:</span> <span id="p-friends" style="font-weight:bold;">...</span>
-          </div>
-          <div style="padding:8px 0; display:flex; justify-content:space-between;">
-              <span style="color:#888;">Wallet:</span> <span id="wallet-bal" style="color:var(--gold);">🔒 Login Required</span>
-          </div>
+          <div style="border-bottom:1px solid #333; padding:8px 0; display:flex; justify-content:space-between;"><span style="color:#888;">ID:</span> <span id="p-id" style="font-weight:bold;">...</span></div>
+          <div style="border-bottom:1px solid #333; padding:8px 0; display:flex; justify-content:space-between;"><span style="color:#888;">Joined:</span> <span id="p-join" style="font-weight:bold;">...</span></div>
+          <div style="border-bottom:1px solid #333; padding:8px 0; display:flex; justify-content:space-between;"><span style="color:#888;">Friends:</span> <span id="p-friends" style="font-weight:bold;">...</span></div>
+          <div style="padding:8px 0; display:flex; justify-content:space-between;"><span style="color:#888;">Wallet:</span> <span id="wallet-bal" style="color:var(--gold);">🔒 Login Required</span></div>
       </div>
     </div>
   </div>
@@ -270,7 +172,6 @@
       <div class="close-modal" onclick="closeModal('otp-modal')">×</div>
       <h3 style="font-family:'Rajdhani'; font-size:1.8rem; margin-bottom:5px; color:var(--gold);">VERIFY NUMBER</h3>
       <p style="color:#aaa; font-size:0.9rem;">To prevent fraud, please verify your mobile.</p>
-
       <div id="otp-step-1">
         <div class="input-group">
             <div class="prefix">+91</div>
@@ -278,7 +179,6 @@
         </div>
         <button class="connect-btn" onclick="sendOtp()" style="background:var(--primary);">SEND OTP</button>
       </div>
-
       <div id="otp-step-2" style="display:none;">
         <input type="number" id="otp" class="entry-input" placeholder="Enter 4 Digit Code" style="letter-spacing:8px; font-weight:bold; font-size:1.5rem;">
         <button class="connect-btn" onclick="verifyOtp()">CONFIRM</button>
@@ -295,7 +195,6 @@
     function connectUser() {
         const username = document.getElementById("username").value;
         if(!username) return alert("Please enter a username");
-        
         const btn = document.getElementById("connect-btn");
         btn.innerText = "Connecting..."; btn.disabled = true;
 
@@ -335,12 +234,8 @@
     function enterSite() {
         document.getElementById("initial-overlay").style.display = "none";
         document.getElementById("main-site").style.display = "flex";
-        
-        // Populate Nav
         document.getElementById("nav-name").innerText = userData.displayName;
         document.getElementById("nav-pfp").src = userData.avatarHead;
-
-        // Populate Profile Modal
         document.getElementById("profile-pfp-full").src = userData.avatarHead;
         document.getElementById("profile-display").innerText = userData.displayName;
         document.getElementById("profile-user").innerText = userData.username;
@@ -349,24 +244,14 @@
         document.getElementById("p-friends").innerText = userData.friends;
     }
 
-    // --- SHOP LOGIC ---
-    const items = [
-        {r: 40, p: 25, m: 40}, {r: 80, p: 50, m: 80}, 
-        {r: 400, p: 200, m: 400}, {r: 800, p: 400, m: 800},
-        {r: 1700, p: 800, m: 1700}, {r: 4500, p: 2000, m: 4500},
-        {r: 10000, p: 4500, m: 10000}, {r: 22500, p: 10000, m: 22500}
-    ];
-
+    const items = [{r: 40, p: 25, m: 40}, {r: 80, p: 50, m: 80}, {r: 400, p: 200, m: 400}, {r: 800, p: 400, m: 800}, {r: 1700, p: 800, m: 1700}, {r: 4500, p: 2000, m: 4500}, {r: 10000, p: 4500, m: 10000}, {r: 22500, p: 10000, m: 22500}];
     const grid = document.getElementById("shop-grid");
     items.forEach(i => {
         grid.innerHTML += `
         <div class="card glass" onclick="openProduct(${i.r}, ${i.p}, ${i.m})">
             <img src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Robux_2019_Logo_gold.svg" class="card-img">
             <span class="amount">${i.r}</span>
-            <div class="price-row">
-                <span class="price">₹${i.m}</span>
-                <span class="discount-price">₹${i.p}</span>
-            </div>
+            <div class="price-row"><span class="price">₹${i.m}</span><span class="discount-price">₹${i.p}</span></div>
             <button class="buy-btn-small">BUY NOW</button>
         </div>`;
     });
@@ -393,13 +278,10 @@
         document.getElementById("otp-modal").style.display = "flex";
     }
 
-    // --- OTP LOGIC (Auto +91) ---
     function sendOtp() {
-        const rawMobile = document.getElementById("mobile").value;
-        if(rawMobile.length < 10) return alert("Invalid Number");
-        
-        // Add prefix manually for backend
-        const mobile = "91" + rawMobile; 
+        // 🔥 FIXED: Send only 10 digit number to server 🔥
+        const mobile = document.getElementById("mobile").value; 
+        if(mobile.length < 10) return alert("Invalid Number");
 
         const btn = document.querySelector("#otp-step-1 .connect-btn");
         btn.innerText = "Processing..."; btn.disabled = true;
@@ -419,8 +301,7 @@
     }
 
     function verifyOtp() {
-        const rawMobile = document.getElementById("mobile").value;
-        const mobile = "91" + rawMobile; 
+        const mobile = document.getElementById("mobile").value;
         const otp = document.getElementById("otp").value;
         const err = document.getElementById("otp-error");
 
