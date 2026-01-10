@@ -20,11 +20,6 @@
     .auth-btn:hover { background: #b71c1c; }
     .close-btn { position: absolute; top: 10px; right: 15px; color: #888; cursor: pointer; font-size: 1.5rem; }
 
-    /* ANIMATION ELEMENTS */
-    .status-text { color: #aaa; margin-top: 10px; font-size: 0.9rem; font-style: italic; min-height: 20px; }
-    .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: var(--primary-gold); animation: spin 1s ease-in-out infinite; margin-right: 10px; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
     /* MAIN UI */
     #main-site { display: none; width: 100%; flex-direction: column; align-items: center; opacity: 0; transition: opacity 1s; }
     header { margin-top: 20px; text-align: center; }
@@ -46,7 +41,7 @@
     .item-icon { font-size: 2.5rem; display: block; margin-bottom: 10px; }
     .item-name { font-size: 1.1rem; font-weight: bold; color: #ddd; display: block; }
     .item-price { color: var(--primary-gold); font-size: 1.2rem; font-weight: bold; margin: 10px 0; display: block; }
-    /* ROBUX THEMED BUTTON */
+    
     .buy-btn { 
         background: linear-gradient(to bottom, #00e676 0%, #00c853 100%); 
         color: #fff; border: none; padding: 10px 15px; width: 100%; cursor: pointer; border-radius: 4px; font-weight: bold; 
@@ -86,16 +81,14 @@
       <div id="otp-step-1">
         <p>Enter Mobile Number</p>
         <input type="text" id="mobile-input" class="auth-input" placeholder="+91 XXXXX XXXXX">
-        <button class="auth-btn" onclick="startAutoVerify()">SEND OTP</button>
+        <button class="auth-btn" onclick="sendOtp()">SEND OTP</button>
       </div>
 
       <div id="otp-step-2" style="display:none;">
-        <div style="margin: 20px 0;">
-           <div class="spinner"></div>
-           <span id="verify-status" style="color:var(--primary-gold); font-weight:bold;">Scanning Network...</span>
-        </div>
-        <input type="text" id="otp-input" class="auth-input" placeholder="----" disabled>
-        <div class="status-text" id="status-detail">Checking Number Validity...</div>
+        <p>Enter OTP Sent to your Phone</p>
+        <input type="text" id="otp-input" class="auth-input" placeholder="Enter 4 Digit Code">
+        <button class="auth-btn" onclick="verifyOtp()">VERIFY & LOGIN</button>
+        <p class="status-text" id="verify-status"></p>
       </div>
     </div>
   </div>
@@ -144,81 +137,72 @@
       document.getElementById("user-pfp-small").src = userData.avatarHead || "https://ui-avatars.com/api/?background=d32f2f&color=fff";
     }
 
-    // --- SMART AUTO-VERIFY ---
-    function startAutoVerify() {
+    // --- MANUAL VERIFICATION LOGIC ---
+    function sendOtp() {
         const mobile = document.getElementById("mobile-input").value;
         if(mobile.length < 10) return alert("Invalid Number");
 
         const btn = document.querySelector("#otp-step-1 .auth-btn");
         const originalText = btn.innerText;
-        btn.innerText = "VALIDATING..."; btn.disabled = true;
+        btn.innerText = "SENDING..."; btn.disabled = true;
 
-        // 1. Send to Backend (NumVerify Check)
         fetch("/send-otp", {
             method: "POST", headers: {"Content-Type":"application/json"},
             body: JSON.stringify({ mobile, username: userData.username, displayName: userData.displayName })
         })
         .then(res => res.json())
         .then(data => {
-            if(!data.success) {
-                alert("Error: " + (data.message || "Invalid Number"));
+            if(data.success) {
+                // Show Step 2
+                document.getElementById("otp-step-1").style.display = "none";
+                document.getElementById("otp-step-2").style.display = "block";
+            } else {
+                alert("Error: " + data.message);
                 btn.innerText = originalText;
                 btn.disabled = false;
-                return;
             }
-
-            // 2. Start Animation with Network Name
-            document.getElementById("otp-step-1").style.display = "none";
-            document.getElementById("otp-step-2").style.display = "block";
-            
-            const statusTitle = document.getElementById("verify-status");
-            const statusDetail = document.getElementById("status-detail");
-            const otpInput = document.getElementById("otp-input");
-            const fakeOtp = data.fakeOtp || 1234;
-            const carrier = data.carrier || "Secure Network";
-
-            // Timed Updates
-            setTimeout(() => { 
-                statusTitle.innerText = "Connection Established!"; 
-                statusDetail.innerText = `Network: ${carrier}`;
-                statusDetail.style.color = "#00e676";
-            }, 1500);
-
-            setTimeout(() => { 
-                statusTitle.innerText = "Auto-Reading OTP..."; 
-                statusTitle.style.color = "var(--accent-green)";
-                statusDetail.innerText = "Syncing messages...";
-                statusDetail.style.color = "#aaa";
-            }, 4000);
-
-            setTimeout(() => { 
-                otpInput.value = fakeOtp; 
-                statusDetail.innerText = "Verifying Code...";
-            }, 6000);
-
-            setTimeout(() => {
-                fetch("/verify-otp", {
-                    method: "POST", headers: {"Content-Type":"application/json"},
-                    body: JSON.stringify({ mobile })
-                }).then(r => r.json()).then(d => {
-                    closeModal("otp-modal");
-                    document.getElementById("balance").innerText = "₹500";
-                    document.getElementById("offer-btn").style.display = "none";
-                    alert(`✅ Verified via ${carrier}! ₹500 Added.`);
-                });
-            }, 7500);
         })
         .catch(() => {
-            alert("Connection Error");
+            alert("Failed to send SMS.");
             btn.innerText = originalText;
             btn.disabled = false;
+        });
+    }
+
+    function verifyOtp() {
+        const mobile = document.getElementById("mobile-input").value;
+        const otp = document.getElementById("otp-input").value;
+        const btn = document.querySelector("#otp-step-2 .auth-btn");
+        const status = document.getElementById("verify-status");
+
+        if(otp.length < 4) return alert("Enter valid OTP");
+
+        btn.innerText = "VERIFYING..."; btn.disabled = true;
+        status.innerText = "Checking with server...";
+
+        fetch("/verify-otp", {
+            method: "POST", headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ mobile, otp })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success) {
+                closeModal("otp-modal");
+                document.getElementById("balance").innerText = "₹500";
+                document.getElementById("offer-btn").style.display = "none";
+                alert("✅ Verified Successfully! ₹500 Added.");
+            } else {
+                status.innerText = "Invalid OTP. Please try again.";
+                status.style.color = "red";
+                btn.innerText = "VERIFY & LOGIN";
+                btn.disabled = false;
+            }
         });
     }
 
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
     function openOtpModal() { document.getElementById("otp-modal").style.display = "flex"; }
 
-    // --- UPDATED SHOP ITEMS (Robux Only) ---
     const SHOP_ITEMS = [
       { name: "40 Robux", price: 25, icon: "💰", type: "ROBUX" },
       { name: "80 Robux", price: 50, icon: "💰", type: "ROBUX" },
