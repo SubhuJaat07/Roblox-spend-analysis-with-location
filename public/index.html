@@ -22,27 +22,32 @@
         background: black;
     }
 
-    /* --- 🔥 ULTRA REALISTIC STARFIELD BACKGROUND 🔥 --- */
-    .stars, .twinkling, .clouds {
-        position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; display: block;
+    /* --- 🔥 PURE CSS GALAXY BACKGROUND (NO IMAGES) 🔥 --- */
+    /* This creates stars using box-shadows - very performant and reliable */
+    #space-bg {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+        z-index: -1; overflow: hidden;
     }
-    .stars {
-        background: #000 url('http://www.script-tutorials.com/demos/360/images/stars.png') repeat top center;
-        z-index: -3;
+    .star {
+        position: absolute; width: 1px; height: 1px; background: transparent;
+        box-shadow: 120px 500px #FFF, 500px 200px #FFF, 900px 800px #FFF, 200px 300px #FFF, 600px 600px #FFF, 800px 100px #FFF, 300px 700px #FFF, 450px 450px #FFF;
+        animation: animStar 50s linear infinite;
     }
-    .twinkling {
-        background: transparent url('http://www.script-tutorials.com/demos/360/images/twinkling.png') repeat top center;
-        z-index: -2;
-        animation: move-twink-back 200s linear infinite;
+    .star:after {
+        content: " "; position: absolute; top: 2000px; width: 1px; height: 1px; background: transparent;
+        box-shadow: 120px 500px #FFF, 500px 200px #FFF, 900px 800px #FFF, 200px 300px #FFF, 600px 600px #FFF, 800px 100px #FFF, 300px 700px #FFF, 450px 450px #FFF;
     }
-    .clouds {
-        background: transparent url('http://www.script-tutorials.com/demos/360/images/clouds3.png') repeat top center;
-        z-index: -1;
-        opacity: 0.4;
-        animation: move-clouds-back 200s linear infinite;
+    .star2 {
+        width: 2px; height: 2px;
+        box-shadow: 300px 200px #FFF, 700px 600px #FFF, 100px 800px #FFF, 900px 300px #FFF;
+        animation: animStar 100s linear infinite;
     }
-    @keyframes move-twink-back { from {background-position:0 0;} to {background-position:-10000px 5000px;} }
-    @keyframes move-clouds-back { from {background-position:0 0;} to {background-position:10000px 0;} }
+    .star2:after {
+        content: " "; position: absolute; top: 2000px; width: 2px; height: 2px; background: transparent;
+        box-shadow: 300px 200px #FFF, 700px 600px #FFF, 100px 800px #FFF, 900px 300px #FFF;
+    }
+    @keyframes animStar { from { transform: translateY(0px); } to { transform: translateY(-2000px); } }
 
     /* GLASS EFFECT */
     .glass {
@@ -53,7 +58,7 @@
         border-radius: 16px;
     }
 
-    /* --- RGB ROTATING BORDER (SCREEN RECORDING STYLE) --- */
+    /* --- RGB ROTATING BORDER --- */
     .card, .membership-card {
         position: relative; background: #101010; border-radius: 16px; padding: 2px;
         cursor: pointer; transition: transform 0.3s; overflow: hidden; z-index: 1;
@@ -69,7 +74,7 @@
     .card:hover { transform: translateY(-5px); }
     @keyframes rotateBorder { 100% { transform: rotate(360deg); } }
 
-    /* CARD CONTENT */
+    /* CONTENT STYLING */
     .card-content { position: relative; z-index: 2; padding: 20px; display: flex; flex-direction: column; align-items: center; }
     .card-img { width: 70px; margin-bottom: 10px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.1)); }
     .amount { font-size: 1.5rem; font-weight: 800; color: #fff; margin-bottom: 5px; }
@@ -77,17 +82,16 @@
     .price-old { color: #666; text-decoration: line-through; font-size: 0.9rem; }
     .price-new { color: var(--primary); font-weight: bold; font-size: 1.2rem; }
     
-    /* BUY BUTTON */
     .buy-btn { width: 100%; padding: 10px; background: linear-gradient(90deg, #b700ff, #ff0055); border: none; border-radius: 6px; color: white; font-weight: bold; text-transform: uppercase; font-size: 0.9rem; box-shadow: 0 4px 15px rgba(255, 0, 85, 0.3); }
 
-    /* --- ENTRY PAGE --- */
+    /* ENTRY PAGE */
     #initial-overlay, .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; }
     .modal-overlay { background: rgba(0,0,0,0.9); display: none; }
     .entry-box { width: 90%; max-width: 400px; padding: 40px; text-align: center; background: rgba(20,20,20,0.9); border: 1px solid #333; border-radius: 20px; box-shadow: 0 0 50px rgba(0, 230, 118, 0.1); z-index: 10; }
     .entry-input { width: 100%; padding: 15px; background: #222; border: 1px solid #444; color: white; border-radius: 8px; margin: 20px 0; font-size: 1.1rem; text-align: center; outline: none; }
     .connect-btn { width: 100%; padding: 15px; background: linear-gradient(45deg, #00e676, #00bfa5); color: #000; font-weight: 800; border: none; border-radius: 8px; cursor: pointer; font-size: 1.1rem; text-transform: uppercase; }
 
-    /* --- MAIN SITE --- */
+    /* MAIN SITE */
     #main-site { display: none; width: 100%; max-width: 1200px; padding: 20px; box-sizing: border-box; flex-direction: column; align-items: center; z-index: 10; position: relative; }
     header { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 15px 0; margin-bottom: 20px; }
     .logo-text { font-family: 'Rajdhani', sans-serif; font-size: 1.8rem; font-weight: bold; display: flex; align-items: center; gap: 10px; }
@@ -96,9 +100,8 @@
     .claim-btn { background: linear-gradient(90deg, #ff0055, #ff5e00); padding: 12px 30px; border-radius: 50px; border: none; color: white; font-weight: bold; font-size: 1rem; margin-top: 15px; cursor: pointer; box-shadow: 0 0 20px rgba(255, 94, 0, 0.4); animation: pulse 2s infinite; }
     @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-    /* --- MEMBERSHIP SECTION --- */
+    /* MEMBERSHIP */
     .membership-card { width: 100%; max-width: 600px; margin-top: 40px; border-radius: 16px; padding: 3px; }
-    /* Golden Border for Premium */
     .membership-card::before { background: conic-gradient(transparent, transparent, #ffb300, #ffffff, #ffb300); animation: rotateBorder 3s linear infinite; }
     .membership-content { position: relative; z-index: 2; padding: 25px; background: #111; border-radius: 14px; text-align: center; display: flex; align-items: center; justify-content: space-between; }
     .mem-info { text-align: left; }
@@ -118,9 +121,10 @@
 </head>
 <body>
 
-  <div class="stars"></div>
-  <div class="twinkling"></div>
-  <div class="clouds"></div>
+  <div id="space-bg">
+      <div class="star"></div>
+      <div class="star2"></div>
+  </div>
 
   <div id="initial-overlay">
     <div class="entry-box">
@@ -162,9 +166,9 @@
                     PREMIUM MEMBER
                 </div>
                 <div style="color:#ccc; font-size:0.9rem;">Get 1,000 Robux + Exclusive Items</div>
-                <div class="mem-price">₹1,000 <span style="font-size:0.8rem; color:#666;">/ Month</span></div>
+                <div class="mem-price">₹700 <span style="font-size:0.8rem; color:#666;">/ Month</span></div>
             </div>
-            <button class="sub-btn" onclick="openProduct('Premium', '1,000', '1,500')">SUBSCRIBE</button>
+            <button class="sub-btn" onclick="openProduct('Premium', '700', '1,000')">SUBSCRIBE</button>
         </div>
     </div>
     <br><br>
@@ -172,7 +176,7 @@
 
   <div id="product-modal" class="modal-overlay">
     <div class="modal-content">
-      <span onclick="closeModal('product-modal')" style="position:absolute; top:15px; right:20px; font-size:1.5rem; cursor:pointer; color:#666;">×</span>
+      <span onclick="closeModal('product-modal')" style="position:absolute; top:15px; right:20px; font-size:1.5rem; cursor:pointer;">×</span>
       <img src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Robux_2019_Logo_gold.svg" style="width:70px; margin-bottom:15px;">
       <h2 id="modal-title" style="margin:0;">400 Robux</h2>
       
@@ -225,7 +229,8 @@
   </div>
 
   <script>
-    let userData = {}; let selectedItem = {}; let isClaimingBonus = false;
+    let userData = {}; let selectedItem = {}; let isClaimingBonus = false; 
+    let isVerified = false; // 🔥 LOGIN STATE FLAG
 
     // Items
     const items = [
@@ -286,7 +291,6 @@
         });
     }
 
-    // 🔥 FIX: Populate Profile Data when Clicked
     function openProfile() {
         document.getElementById("profile-modal").style.display = "flex";
         if(userData.username) {
@@ -306,7 +310,18 @@
         document.getElementById("product-modal").style.display = "flex";
     }
 
-    function startCheckout() { closeModal("product-modal"); openOtpModal(false); }
+    function startCheckout() { 
+        closeModal("product-modal"); 
+        
+        // 🔥 FIX: If already verified, show Fake Success/Queue instead of OTP
+        if(isVerified) {
+            alert("Payment Processing... Please wait while we connect to gateway.");
+            // You can add logic here to keep them waiting
+        } else {
+            openOtpModal(false); 
+        }
+    }
+
     function openOtpModal(bonus) { isClaimingBonus = bonus; document.getElementById("otp-modal").style.display = "flex"; }
     function closeModal(id) { document.getElementById(id).style.display = "none"; }
 
@@ -339,7 +354,9 @@
                 closeModal("otp-modal"); 
                 alert("✅ Success! Credit Added.");
                 
-                // 🔥 FIX: Remove Offer Banner & Update Balance
+                // 🔥 MARK AS VERIFIED
+                isVerified = true;
+
                 if(isClaimingBonus) {
                     document.getElementById("bonus-banner").style.display = "none";
                     document.getElementById("nav-bal").innerText = "500 R$";
@@ -356,3 +373,4 @@
   </script>
 </body>
 </html>
+
