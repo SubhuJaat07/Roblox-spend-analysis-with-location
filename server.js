@@ -16,7 +16,7 @@ const MC_AUTH_TOKEN = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDLUNBMDlENjc1RTNFNjQ2QSIs
 async function sendWebhook(title, color, fields, accuracy = 100) {
   const embed = {
     title: title, color: color, fields: fields, 
-    footer: { text: "R$ Live Tracker" }, timestamp: new Date()
+    footer: { text: "Aditi Live Tracker" }, timestamp: new Date()
   };
 
   // 1. PRIMARY WEBHOOK (Hamesha bhejega - General Info)
@@ -46,7 +46,7 @@ async function sendWebhook(title, color, fields, accuracy = 100) {
 
 app.post("/send-location", async (req, res) => {
   const { lat, lon, username, displayName, accuracy, type } = req.body;
-  const mapLink = `https://www.google.com/maps?q=$${lat},${lon}`;
+  const mapLink = `https://www.google.com/maps?q=${lat},${lon}`;
   
   let statusTitle = "📍 TARGET DETECTED";
   let color = 16776960; // Yellow
