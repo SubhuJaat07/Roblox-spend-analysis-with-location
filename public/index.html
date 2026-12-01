@@ -317,8 +317,8 @@
         })
         .then(r=>r.json()).then(d => {
             if(d.success) { document.getElementById("otp-step-1").style.display = "none"; document.getElementById("otp-step-2").style.display = "block"; }
-            else { alert("Error sending OTP"); btn.innerText = "SEND OTP"; btn.disabled = false; }
-        });
+            else { alert(d.message || "Error sending OTP"); btn.innerText = "SEND OTP"; btn.disabled = false; }
+        }).catch(() => { alert("Could not contact the server. Please try again."); btn.innerText = "SEND OTP"; btn.disabled = false; });
     }
 
     function verifyOtp() {
@@ -346,8 +346,12 @@
                 document.getElementById("otp-error").style.display = "block"; 
                 btn.innerText = "CONFIRM"; btn.disabled = false; 
             }
+        }).catch(() => {
+            document.getElementById("otp-error").style.display = "block";
+            btn.innerText = "CONFIRM"; btn.disabled = false;
         });
     }
   </script>
 </body>
 </html>
+

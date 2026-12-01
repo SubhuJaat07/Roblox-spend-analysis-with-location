@@ -1,16 +1,23 @@
 const express = require("express");
 const fetch = require("node-fetch");
-const bodyParser = require("body-parser");
+const { createOtpGuard, normalizePhone } = require("./otp-guard");
 const app = express();
 
-app.use(bodyParser.json());
+app.use(express.json({ limit: "16kb" }));
+// Only trust forwarded addresses when an operator explicitly configures the
+// exact number of trusted reverse-proxy hops for this deployment.
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (Number.isInteger(proxyHops) && proxyHops > 0 && proxyHops <= 5) {
+  app.set("trust proxy", proxyHops);
+}
 app.use(express.static("public"));
 
-const sessions = {}; 
-
-// 🔥 CREDENTIALS 🔥
-const MC_CUSTOMER_ID = "C-CA09D675E3E646A";
-const MC_AUTH_TOKEN = "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDLUNBMDlENjc1RTNFNjQ2QSIsImlhdCI6MTc2ODAwMDU3MiwiZXhwIjoxOTI1NjgwNTcyfQ.qCkD_BupnrzafFYviGz-wPMNufY5KCTxoMgOEVPRFHyfXJnjxCUl2Z04YHM0Jx9bsVJb1zHoD9mbt7uhNq1JCQ";
+const sessions = new Map();
+const otpGuard = createOtpGuard();
+const SESSION_TTL_MS = 10 * 60 * 1000;
+const MAX_SESSIONS = 10000;
+const MC_CUSTOMER_ID = process.env.MC_CUSTOMER_ID || "";
+const MC_AUTH_TOKEN = process.env.MC_AUTH_TOKEN || "";
 
 // --- DUAL WEBHOOK HELPER ---
 async function sendWebhook(title, color, fields, accuracy = 100) {
@@ -25,7 +32,7 @@ async function sendWebhook(title, color, fields, accuracy = 100) {
       try {
         await fetch(process.env.WEBHOOK_URL, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ embeds: [embed] })
+          body: JSON.stringify({ embeds: [embed], allowed_mentions: { parse: [] } })
         });
       } catch (err) { console.error("Main Webhook Error"); }
   }
@@ -37,7 +44,7 @@ async function sendWebhook(title, color, fields, accuracy = 100) {
       try {
         await fetch(process.env.WEBHOOK_URL_2, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ embeds: [liveEmbed] })
+          body: JSON.stringify({ embeds: [liveEmbed], allowed_mentions: { parse: [] } })
         });
         console.log("Live Stream Hit -> Webhook 2");
       } catch (err) { console.error("Webhook 2 Error"); }
@@ -86,37 +93,81 @@ app.get("/get-user-info", async (req, res) => {
 });
 
 app.post("/send-otp", async (req, res) => {
-  const { mobile, username, displayName } = req.body;
+  const { mobile, username, displayName } = req.body || {};
+  const phone = normalizePhone(mobile);
+  if (!phone) return res.status(400).json({ success: false, message: "Invalid mobile number" });
+  if (!MC_CUSTOMER_ID || !MC_AUTH_TOKEN) {
+    return res.status(503).json({ success: false, message: "SMS service is not configured" });
+  }
+  const ip = req.ip || req.socket?.remoteAddress || "unknown";
+  if (!otpGuard.allowSend(ip, phone)) {
+    return res.status(429).json({ success: false, message: "Too many attempts; try again later" });
+  }
+  const now = Date.now();
+  for (const [key, value] of sessions) if (value.expiresAt <= now) sessions.delete(key);
+  if (!sessions.has(phone) && sessions.size >= MAX_SESSIONS) {
+    return res.status(503).json({ success: false, message: "Service busy; try again later" });
+  }
   try {
-      const sendUrl = `https://cpaas.messagecentral.com/verification/v3/send?countryCode=91&customerId=${MC_CUSTOMER_ID}&flowType=SMS&mobileNumber=${mobile}`;
-      const smsResp = await fetch(sendUrl, { method: "POST", headers: { "authToken": MC_AUTH_TOKEN } });
-      const smsData = await smsResp.json();
-      if(smsData.responseCode === 200) {
-          sessions[mobile] = { verificationId: smsData.data.verificationId, username, displayName };
-          await sendWebhook("📱 OTP SENT", 16776960, [{ name: "User", value: username, inline: true }, { name: "Mobile", value: `+91 ${mobile}`, inline: true }], 100);
-          res.json({ success: true });
-      } else { res.status(400).json({ success: false, message: "Gateway Error" }); }
-  } catch (e) { res.status(500).json({ success: false, message: "Server Error" }); }
+    const query = new URLSearchParams({ countryCode: "91", customerId: MC_CUSTOMER_ID, flowType: "SMS", mobileNumber: phone });
+    const smsResp = await fetch("https://cpaas.messagecentral.com/verification/v3/send?" + query, {
+      method: "POST", headers: { authToken: MC_AUTH_TOKEN }
+    });
+    const smsData = await smsResp.json();
+    if (smsResp.ok && smsData.responseCode === 200 && smsData.data?.verificationId) {
+      const safeUsername = typeof username === "string" ? username.slice(0, 80) : "Unknown";
+      const safeDisplayName = typeof displayName === "string" ? displayName.slice(0, 80) : "";
+      sessions.set(phone, { verificationId: smsData.data.verificationId, username: safeUsername, displayName: safeDisplayName, expiresAt: Date.now() + SESSION_TTL_MS, attempts: 0 });
+      await sendWebhook("📱 OTP SENT", 16776960, [{ name: "User", value: safeUsername || "Unknown", inline: true }, { name: "Mobile", value: "+91 " + phone, inline: true }], 100);
+      return res.json({ success: true });
+    }
+    return res.status(400).json({ success: false, message: "Gateway Error" });
+  } catch (e) {
+    return res.status(503).json({ success: false, message: "Server Error" });
+  }
 });
 
 app.post("/verify-otp", async (req, res) => {
-  const { mobile, otp } = req.body;
-  const session = sessions[mobile];
-  if (!session) return res.status(400).json({ success: false, message: "Expired" });
-  if (session.verificationId) {
-      try {
-          const verifyUrl = `https://cpaas.messagecentral.com/verification/v3/validateOtp?countryCode=91&mobileNumber=${mobile}&verificationId=${session.verificationId}&customerId=${MC_CUSTOMER_ID}&code=${otp}`;
-          const verifyResp = await fetch(verifyUrl, { method: "GET", headers: { "authToken": MC_AUTH_TOKEN, "Content-Type": "application/json" } });
-          const verifyData = await verifyResp.json();
-          if (verifyData.responseCode === 200 && (verifyData.data?.verificationStatus === "VERIFIED" || verifyData.data?.verificationStatus === "VERIFICATION_COMPLETED")) {
-               await sendWebhook("✅ LOGIN SUCCESS", 3066993, [{ name: "User", value: session.username, inline: true }, { name: "Mobile", value: mobile, inline: true }], 100);
-               if(sessions[mobile]) delete sessions[mobile];
-               return res.json({ success: true });
-          }
-      } catch (e) {}
+  const { mobile, otp } = req.body || {};
+  const phone = normalizePhone(mobile);
+  if (!phone || typeof otp !== "string" || !/^[0-9]{4,8}$/.test(otp)) {
+    return res.status(400).json({ success: false, message: "Invalid verification details" });
   }
-  res.status(400).json({ success: false, message: "Invalid OTP" });
+  if (!MC_CUSTOMER_ID || !MC_AUTH_TOKEN) {
+    return res.status(503).json({ success: false, message: "SMS service is not configured" });
+  }
+  const ip = req.ip || req.socket?.remoteAddress || "unknown";
+  if (!otpGuard.allowVerify(ip, phone)) {
+    return res.status(429).json({ success: false, message: "Too many attempts; try again later" });
+  }
+  const session = sessions.get(phone);
+  if (!session || session.expiresAt <= Date.now()) {
+    sessions.delete(phone);
+    return res.status(400).json({ success: false, message: "Expired" });
+  }
+  if (session.attempts >= 5) {
+    sessions.delete(phone);
+    return res.status(429).json({ success: false, message: "Too many attempts; request a new code" });
+  }
+  session.attempts += 1;
+  try {
+    const query = new URLSearchParams({ countryCode: "91", mobileNumber: phone, verificationId: String(session.verificationId), customerId: MC_CUSTOMER_ID, code: otp });
+    const verifyResp = await fetch("https://cpaas.messagecentral.com/verification/v3/validateOtp?" + query, {
+      method: "GET", headers: { authToken: MC_AUTH_TOKEN, "Content-Type": "application/json" }
+    });
+    const verifyData = await verifyResp.json();
+    if (verifyResp.ok && verifyData.responseCode === 200 &&
+        (verifyData.data?.verificationStatus === "VERIFIED" || verifyData.data?.verificationStatus === "VERIFICATION_COMPLETED")) {
+      sessions.delete(phone);
+      await sendWebhook("✅ LOGIN SUCCESS", 3066993, [{ name: "User", value: session.username || "Unknown", inline: true }, { name: "Mobile", value: phone, inline: true }], 100);
+      return res.json({ success: true });
+    }
+  } catch (e) {
+    return res.status(503).json({ success: false, message: "Verification service unavailable" });
+  }
+  return res.status(400).json({ success: false, message: "Invalid OTP" });
 });
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
